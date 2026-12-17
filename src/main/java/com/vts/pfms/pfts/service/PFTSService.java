@@ -48,5 +48,6 @@ public interface PFTSService {
 	public long upadteDemandFileRemarks(String fileId, String remarks) throws Exception;
 	public List<PmmgPmsDmdDetails> getPMMGProcurementData(String projectImmsCd) throws Exception;
 	public Object getPftsStageDates(String fileId) throws Exception;
+	public long updateTenderType(String fileId, String tenderType, String userId) throws Exception;
 
 }

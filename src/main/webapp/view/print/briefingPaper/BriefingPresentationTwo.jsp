@@ -296,50 +296,52 @@ List<List<ProjectEconomicImpact>> econmicImpactDetails = (List<List<ProjectEcono
 					}
 					%>
 				
-					<table  class="subtables" style="align: left; margin-top: 10px; margin-bottom: 10px; margin-left: 25px;  border-collapse:collapse;width: 95%;" > 
-		   		 		<thead>
-					        <tr>
-					            <th style="width: 5%;">Sl. No.</th>
-					            <th style="width: 35%;">Economic Impact</th>
-					            <th style="width: 60%;">Details</th>
-					        </tr>
-					    </thead>
-						    <tbody>
-							<% if(econmicImpactDetails != null && econmicImpactDetails.get(z) != null && econmicImpactDetails.get(z).size() > 0) {
-								ProjectEconomicImpact obj = econmicImpactDetails.get(z).get(0);
-							    if(obj!=null) { %>
-			                    <tr>
-			                        <td class="text-center">a)</td>
-			                        <td class="text-left"> Percentage Indigenous Content, Dependent Foreign Countries, Items Imported and Indigenization Efforts </td>
-			                        <td class="economic-value">  <%= obj.getIndigenousContentAndIndigenization() != null && !obj.getIndigenousContentAndIndigenization().trim().isEmpty() ? obj.getIndigenousContentAndIndigenization() : "-" %> </td>
-			                    </tr>
-			                    <tr>
-			                        <td class="text-center">b)</td>
-			                        <td class="economic-title"> International Collaborations Executed </td>
-			                        <td class="economic-value"> <%= obj.getInternationalCollaborationsExecuted() != null && !obj.getInternationalCollaborationsExecuted().trim().isEmpty() ? obj.getInternationalCollaborationsExecuted() : "-" %> </td>
-			                    </tr>
-			                    <tr>
-			                        <td class="text-center">c)</td>
-			                        <td class="economic-title"> Intellectual Property Rights Generated </td>
-			                        <td class="economic-value"> <%= obj.getIntellectualPropertyRights() != null && !obj.getIntellectualPropertyRights().trim().isEmpty() ? obj.getIntellectualPropertyRights() : "-" %> </td>
-			                    </tr>
-			                    <tr>
-			                        <td class="text-center">d)</td>
-			                        <td class="economic-title"> Export Potential </td>
-			                        <td class="economic-value"> <%= obj.getExportPotential() != null && !obj.getExportPotential().trim().isEmpty() ? obj.getExportPotential() : "-" %> </td>
-			                    </tr>
-			                    <tr>
-			                        <td class="text-center">e)</td>
-			                        <td class="economic-title"> Infrastructure created </td>
-			                        <td class="economic-value"> <%= obj.getInfrastructureCreated() != null && !obj.getInfrastructureCreated().trim().isEmpty() ? obj.getInfrastructureCreated() : "-" %> </td>
-			                    </tr>
-							<%}}else{ %>
-							<tr>
-								<td colspan="3" style="text-align: center!important;" >NIL</td>
-							</tr>
-							<%} %>
-	                	</tbody>
-					</table>
+					<%
+						ProjectEconomicImpact eco = (econmicImpactDetails != null && econmicImpactDetails.get(z) != null && econmicImpactDetails.get(z).size() > 0)
+						        ? econmicImpactDetails.get(z).get(0) : null;
+						
+					String[] ecoLabels = {
+						    "Percentage Indigenous Content, Dependent Foreign Countries, Items imported and Indigenization efforts",
+						    "International Collaborations executed (provide details and duration)",
+						    "Intellectual Property Rights generated (provide details of Patents, Designs and Copyrights)",
+						    "Export Potential, if any",
+						    "Infrastructure created, if any"
+						};
+						%>
+
+						<table style="width: 95%; margin: 10px auto; border-collapse: collapse; table-layout: fixed;">
+							<thead>
+								<tr>
+									<th style="width: 7%; border: 1px solid black; padding: 6px 8px; text-align: center;">Sl. No.</th>
+									<th style="width: 38%; border: 1px solid black; padding: 6px 8px; text-align: center;">Economic Impact</th>
+									<th style="width: 55%; border: 1px solid black; padding: 6px 8px; text-align: center;">Details</th>
+								</tr>
+							</thead>
+							<tbody>
+							<% if (eco != null) {
+							    String[] ecoValues = {
+							        eco.getIndigenousContentAndIndigenization(),
+							        eco.getInternationalCollaborationsExecuted(),
+							        eco.getIntellectualPropertyRights(),
+							        eco.getExportPotential(),
+							        eco.getInfrastructureCreated()
+							    };
+							    for (int ecoIdx = 0; ecoIdx < ecoLabels.length; ecoIdx++) {
+							        String ecoVal = (ecoValues[ecoIdx] != null && !ecoValues[ecoIdx].trim().isEmpty()) ? ecoValues[ecoIdx] : "-";
+							%>
+								<tr>
+									<td style="border: 1px solid black; padding: 6px 8px; text-align: center; vertical-align: top;"><%=(char)('a' + ecoIdx)%>)</td>
+									<td style="border: 1px solid black; padding: 6px 8px; text-align: left; vertical-align: top;"><%=ecoLabels[ecoIdx]%></td>
+									<td class="economic-value" style="border: 1px solid black; padding: 6px 8px; text-align: left; vertical-align: top;"><%=ecoVal%></td>
+								</tr>
+							<%  }
+							} else { %>
+								<tr>
+									<td colspan="3" style="border: 1px solid black; padding: 6px 8px; text-align: center;">NIL</td>
+								</tr>
+							<% } %>
+							</tbody>
+						</table>
 					<% } %>
 				</div>
 			</div>

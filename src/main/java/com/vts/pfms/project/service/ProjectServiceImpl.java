@@ -1712,8 +1712,8 @@ public class ProjectServiceImpl implements ProjectService {
 	   }
 
 	@Override
-	public List<Object[]> ProjectStageDetailsList() throws Exception {
-		return dao.ProjectStageDetailsList();
+	public List<Object[]> ProjectStageDetailsList(boolean isCurrentStage) throws Exception {
+		return dao.ProjectStageDetailsList(isCurrentStage);
 	}
 
 	@Override
@@ -1736,6 +1736,7 @@ public class ProjectServiceImpl implements ProjectService {
 		PfmsProjectData model = new PfmsProjectData();
 		model.setProjectId(Long.parseLong(dto.getProjectId()));
 		model.setCurrentStageId(Integer.parseInt(dto.getCurrentStageId()));
+		model.setCurrentProjectStage(Integer.parseInt(dto.getCurrentProjectStage()));
 		model.setFilesPath(filePath1.toString());
 
 		if (!dto.getSystemConfigImg().isEmpty()) {
@@ -1864,6 +1865,7 @@ public class ProjectServiceImpl implements ProjectService {
 		model.setProjectId(Long.parseLong(dto.getProjectId()));
 		model.setProjectDataId(Long.parseLong(dto.getProjectDataId()));
 		model.setCurrentStageId(Integer.parseInt(dto.getCurrentStageId()));
+		model.setCurrentProjectStage(Integer.parseInt(dto.getCurrentProjectStage()));;
 		model.setFilesPath(filePath1.toString());
 		if (!dto.getSystemConfigImg().isEmpty()) {
 			model.setSystemConfigImgName("configimg" + timestampstr + "."
@@ -1921,6 +1923,7 @@ public class ProjectServiceImpl implements ProjectService {
 		model.setRevisionDate(sdf1.format(new Date()));
 		model.setCreatedBy(dto.getModifiedBy());
 		model.setCreatedDate(sdf1.format(new Date()));
+		model.setCurrentProjectStage(projectdatadetails[14] != null ? Integer.parseInt(projectdatadetails[14].toString()) : 0);
 
 		return dao.ProjectRevDataSubmit(model);
 	}

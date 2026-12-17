@@ -28,7 +28,7 @@ public  class PFTSDaoImpl implements PFTSDao{
 	
 	
 	private static final String PROJECTSLIST="SELECT projectid, projectcode, projectname FROM project_master";
-	private static final String FILESTATUS="SELECT DISTINCT f.PftsFileId, f.DemandNo, f.DemandDate, f.EstimatedCost, f.ItemNomenclature, s.PftsStatus, s.PftsStageName, s.PftsStatusId,f.EnvisagedFlag,f.Remarks,f.demandtype,f.EPCDate,f.TocDate,f.OrderDate,f.PDRDate,f.DDRDate,f.CDRDate,f.FATDate,f.IntegrationDate,f.ProjectId,f.DeliveryDate,f.CriticalDate,f.AcceptanceDate,f.SATDate FROM pfts_file f, pfts_status s WHERE f.ProjectId =:projectid AND f.PftsStatusId = s.PftsStatusId AND f.isactive = '1' UNION SELECT  f.PftsFileId, f.DemandNo, f.DemandDate, f.EstimatedCost, f.ItemNomenclature, NULL , NULL , NULL ,f.EnvisagedFlag,f.Remarks,f.demandtype,f.EPCDate,f.TocDate,f.OrderDate,f.PDRDate,f.DDRDate,f.CDRDate,f.FATDate,f.IntegrationDate,f.ProjectId,f.DeliveryDate,f.CriticalDate,f.AcceptanceDate,f.SATDate FROM pfts_file f WHERE f.ProjectId =:projectid AND f.EnvisagedFlag='Y' AND f.isactive = '1'";
+	private static final String FILESTATUS="SELECT DISTINCT f.PftsFileId, f.DemandNo, f.DemandDate, f.EstimatedCost, f.ItemNomenclature, s.PftsStatus, s.PftsStageName, s.PftsStatusId,f.EnvisagedFlag,f.Remarks,f.demandtype,f.EPCDate,f.TocDate,f.OrderDate,f.PDRDate,f.DDRDate,f.CDRDate,f.FATDate,f.IntegrationDate,f.ProjectId,f.DeliveryDate,f.CriticalDate,f.AcceptanceDate,f.SATDate,f.TenderType FROM pfts_file f, pfts_status s WHERE f.ProjectId =:projectid AND f.PftsStatusId = s.PftsStatusId AND f.isactive = '1' UNION SELECT  f.PftsFileId, f.DemandNo, f.DemandDate, f.EstimatedCost, f.ItemNomenclature, NULL , NULL , NULL ,f.EnvisagedFlag,f.Remarks,f.demandtype,f.EPCDate,f.TocDate,f.OrderDate,f.PDRDate,f.DDRDate,f.CDRDate,f.FATDate,f.IntegrationDate,f.ProjectId,f.DeliveryDate,f.CriticalDate,f.AcceptanceDate,f.SATDate,f.TenderType FROM pfts_file f WHERE f.ProjectId =:projectid AND f.EnvisagedFlag='Y' AND f.isactive = '1'";
 	private static final String PrevDemandFile ="SELECT ProjectId, DemandNo, DemandDate, ItemNomenclature, EstimatedCost FROM pfts_file WHERE ProjectId=:projectid";
 	private static final String StatusList="SELECT s.PftsStatusId, s.PftsStatus, s.PftsStageName FROM pfts_status s WHERE s.PftsStatusId > (SELECT PftsStatusId FROM pfts_file WHERE PftsFileId=:fileid) AND CASE WHEN (SELECT PftsStatusId FROM pfts_file WHERE PftsFileId=:fileid) < 10 THEN s.PftsStatusId <= 10 ELSE TRUE END ORDER BY pftsstatusid ";
 	private static final String updateCostDetails="UPDATE pfts_file SET OrderNo=:orderno, OrderCost=:ordercost, DpDate=:dpdate WHERE PftsFileId=:fileid";
@@ -252,7 +252,7 @@ public  class PFTSDaoImpl implements PFTSDao{
 	}
 	
 	
-	private static final String FILEVIEWLIST="SELECT f.PftsFileId, f.DemandNo, f.DemandDate, f.EstimatedCost, f.ItemNomenclature, s.PftsStatus,s.PftsStageName, s.PftsStatusId,f.EnvisagedFlag,f.Remarks,f.demandtype,f.projectid FROM pfts_file f, pfts_status s WHERE f.PftsFileId=:pftsfileid AND f.PftsStatusId = s.PftsStatusId";
+	private static final String FILEVIEWLIST="SELECT f.PftsFileId, f.DemandNo, f.DemandDate, f.EstimatedCost, f.ItemNomenclature, s.PftsStatus,s.PftsStageName, s.PftsStatusId,f.EnvisagedFlag,f.Remarks,f.demandtype,f.projectid,f.TenderType FROM pfts_file f, pfts_status s WHERE f.PftsFileId=:pftsfileid AND f.PftsStatusId = s.PftsStatusId";
 	@Override
 	public Object[] getpftsFileViewList(String procFileId) throws Exception {
 		
@@ -303,6 +303,7 @@ public  class PFTSDaoImpl implements PFTSDao{
 			existingPftsFile.setDemandDate(pftsDto.getDemandDate());
 			existingPftsFile.setEstimatedCost(pftsDto.getEstimatedCost());
 			existingPftsFile.setItemNomenclature(pftsDto.getItemNomenclature());
+			existingPftsFile.setTenderType(pftsDto.getTenderType());
 			existingPftsFile.setModifiedBy(pftsDto.getModifiedBy());
 			existingPftsFile.setModifiedDate(pftsDto.getModifiedDate());
 			return 1L;
@@ -504,5 +505,12 @@ public  class PFTSDaoImpl implements PFTSDao{
 		return Project;
 	}
 
-	
+	@Override
+	public long updateTenderType(String fileId, String tenderType, String userId) throws Exception {
+		PFTSFile existing = manager.find(PFTSFile.class, Long.parseLong(fileId));
+		if(existing == null) return 0L;
+		existing.setTenderType(tenderType);
+		existing.setModifiedBy(userId);
+		return 1L;
+	}
 }

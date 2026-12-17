@@ -69,6 +69,9 @@ List<Object[]> envisagedDemandlist = (List<Object[]> )request.getAttribute("envi
 	String levelid= (String) request.getAttribute("levelid");
 	Map<Integer,String> treeMapLevOne =(Map<Integer,String>)request.getAttribute("treeMapLevOne");
 	Map<Integer,String> treeMapLevTwo =(Map<Integer,String>)request.getAttribute("treeMapLevTwo");
+	Map<Integer,String> treeMapLevThree = (Map<Integer,String>) request.getAttribute("treeMapLevThree");
+	Map<Integer,String> treeMapLevFour  = (Map<Integer,String>) request.getAttribute("treeMapLevFour");
+	Map<Integer,String> treeMapLevFive  = (Map<Integer,String>) request.getAttribute("treeMapLevFive");
 	List<TotalDemand> totalprocurementdetails = (List<TotalDemand>)request.getAttribute("TotalProcurementDetails");
 	DecimalFormat df=new DecimalFormat("####################.##");
 	Format format = com.ibm.icu.text.NumberFormat.getCurrencyInstance(new Locale("en", "in"));
@@ -85,7 +88,15 @@ List<Object[]> envisagedDemandlist = (List<Object[]> )request.getAttribute("envi
 	
 
 	Map<Long, MilestoneActivityFutureProgress> futureMap = (Map<Long, MilestoneActivityFutureProgress>) request.getAttribute("futureMap");
-	// DLRL : Annexure B, C and D follow points 8, 9 and 10 of the briefing paper
+
+	// Annexure E (action points of the last meeting) : the controller must set these attributes
+	List<Object[]> lastpmrcactions = (List<Object[]>) request.getAttribute("lastpmrcactions");
+	Map<Integer,String> mappmrc = (Map<Integer,String>) request.getAttribute("mappmrc");
+	Map<Integer,String> mapEB   = (Map<Integer,String>) request.getAttribute("mapEB");
+	SimpleDateFormat inputFormat  = new SimpleDateFormat("ddMMMyyyy", Locale.ENGLISH);
+	SimpleDateFormat outputFormat = new SimpleDateFormat("yyyy-MM-dd");
+
+	// Annexure B, C : DLRL differs. Annexure A : compact for DLRL, full for others (ADE hides Responsibility). Annexure D : status of sub systems
 	boolean isDlrl = "DLRL".equalsIgnoreCase(labcode);
 %>
 <style type="text/css">
@@ -203,129 +214,134 @@ p{
  .delay{ color: maroon; font-weight: 700; }
  .inactive{ color: red; font-weight: 700; }
  .delaydays{ color: #000000; font-weight: 700; }
+
+ /* all annexure tables : headings 16px, data 15px */
+ table th, table th *{ font-size: 16px !important; }
+ table td, table td *{ font-size: 15px !important; }
+ .dlrl-title{ font-size: 16px; }
+ table td p.dlrl-legend, table td p.dlrl-legend *{ font-size: 12px !important; }
 </style>
 <meta charset="ISO-8859-1">
 <title><%=committeescheduleeditdata[8]!=null?StringEscapeUtils.escapeHtml4(committeescheduleeditdata[8].toString()): " - "%> Minutes View</title>
 </head>
 <body>
 	<%if(flagforView==null) { %>
-		<div align="center" style="text-decoration: underline">Annexure - A</div>	
-	<table style="width: 950px; margin-top:5px;font-size: 16px; border-collapse: collapse; margin-left: 8px;">
+
+<%-- ============================ ANNEXURE A : next 03/06 months plan ============================ --%>
+						<div align="center" style="text-decoration: underline">Annexure - A</div>		
+						<table style=" <% if(labcode.equalsIgnoreCase("ADE")){%>width:690px;<%}else{%> width:1020px<%}%> ; margin-top:5px;font-size: 16px; border-collapse: collapse; margin-left:8px">
 						<tr>
-							<th colspan="8" style="text-align: left; font-weight: 700;">Status of major sub system and sub projects</th>
+							<th colspan="8" style="text-align: left; font-weight: 700;">Achievement / Status of major systems/ sub systems and sub projects</th>
 						</tr>
-					</table>	
-					<br>
-							<table style=" margin-left: 8px; <% if(labcode.equalsIgnoreCase("ADE")){%>width:690px;<%}else{%> width:1020px<%}%> ; margin-top:5px;font-size: 16px; border-collapse: collapse;border: 1px solid black" >
-						     <thead>
-									
-						     
-						         		 <tr>
-										 <th class="" style="border:1px solid black;width: 30px !important; ">MS</th>
-										 <th class="" style="border:1px solid black;width: 50px !important; padding:8px;">L</th>
-										 <th class="" style="border:1px solid black;width:600px; ">System/ Subsystem/ Activities</th>
-										 <th class="" style="border:1px solid black;width:120px; ">  PDC</th>
-										 <th class="" style="border:1px solid black;width:100px; "> Progress</th>
-<!-- 										 <th class="std" style="border: 1px solid black;max-width:70px; "> Status</th>
- -->										 <th class="" style="border: 1px solid black;width:300px; "> Remarks</th> 
-										 
-									</tr>
-								</thead>
-		
-								<tbody>
-									<% if(MilestoneDetails6 !=null){ if( MilestoneDetails6.size()>0){ 
-									long milcount1=1;
-									int milcountA=1;
-									int milcountB=1;
-									int milcountC=1;
-									int milcountD=1;
-									int milcountE=1;%>
-									<%for(Object[] obj:MilestoneDetails6){
-										
-										if(Integer.parseInt(obj[21].toString())<= Integer.parseInt(levelid) ){
-										%>
-										<tr>
-											<td class=""  style=" border: 1px solid black;text-align: center;">M<%=obj[0]!=null?StringEscapeUtils.escapeHtml4(obj[0].toString()): " - " %></td>
-											<td class=""  style=" border: 1px solid black;text-align: center;" >
-												<%
-												
-												if(obj[21].toString().equals("0")) { %>
-													&nbsp;&nbsp;&nbsp;
-												<%	milcountA=1;
-													milcountB=1;
-													milcountC=1;
-													milcountD=1;
-													milcountE=1;
-												}else if(obj[21].toString().equals("1")) { 
-												for(Map.Entry<Integer,String>entry:treeMapLevOne.entrySet()){
-													if(entry.getKey().toString().equalsIgnoreCase(obj[2].toString())){%>
-														<%=entry.getValue()!=null?StringEscapeUtils.escapeHtml4(entry.getValue()): " - " %>
-												<%}}
-												%>
-												
-												<% 
-												}else if(obj[21].toString().equals("2")) { 
-													for(Map.Entry<Integer,String>entry:treeMapLevTwo.entrySet()){
-														if(entry.getKey().toString().equalsIgnoreCase(obj[3].toString())){%>
-															<%=entry.getValue()!=null?StringEscapeUtils.escapeHtml4(entry.getValue()): " - " %>
-													<%}}
-												
-												
-												%>
-													
-												<%
-												}else if(obj[21].toString().equals("3")) { %>
-													C-<%=milcountC %>
-												<%milcountC+=1;
-												milcountD=1;
-												milcountE=1;
-												}else if(obj[21].toString().equals("4")) { %>
-													D-<%=milcountD %>
-												<%
-												milcountD+=1;
-												milcountE=1;
-												}else if(obj[21].toString().equals("5")) { %>
-													E-<%=milcountE %>
-												<%milcountE++;
-												} %>
-											</td>
-
-											<td class=""  style=" border: 1px solid black;text-align: left; <%if(obj[21].toString().equals("0")) {%>font-weight: bold;<%}%>">
-												<%if(obj[21].toString().equals("0")) {%>
-													<%=obj[10]!=null?StringEscapeUtils.escapeHtml4(obj[10].toString()): " - " %>
-												<%}else if(obj[21].toString().equals("1")) { %>
-													&nbsp;&nbsp;<%=obj[11]!=null?StringEscapeUtils.escapeHtml4(obj[11].toString()): " - " %>
-												<%}else if(obj[21].toString().equals("2")) { %>
-													&nbsp;&nbsp;<%=obj[12]!=null?StringEscapeUtils.escapeHtml4(obj[12].toString()): " - " %>
-												<%}else if(obj[21].toString().equals("3")) { %>
-													&nbsp;&nbsp;<%=obj[13]!=null?StringEscapeUtils.escapeHtml4(obj[13].toString()): " - " %>
-												<%}else if(obj[21].toString().equals("4")) { %>
-													&nbsp;&nbsp;<%=obj[14]!=null?StringEscapeUtils.escapeHtml4(obj[14].toString()): " - " %>
-												<%}else if(obj[21].toString().equals("5")) { %>
-													&nbsp;&nbsp;<%=obj[15]!=null?StringEscapeUtils.escapeHtml4(obj[15].toString()): " - " %>
-												<%} %>
-											</td>
-											<td class=""  style=" border: 1px solid black;text-align: center;">
-												<%=obj[9]!=null?fc.sdfTordf(obj[9].toString()):"-" %>
-												<%if(obj[8]!=null && obj[9]!=null && !LocalDate.parse(obj[8].toString()).isEqual(LocalDate.parse(obj[9].toString())) ) {%>
-													<br><%=obj[8]!=null?fc.sdfTordf(obj[8].toString()): " - "  %>
-												<%} %>
-											</td>											<td class=""  style=" border: 1px solid black;text-align: center;"><%=obj[17]!=null?StringEscapeUtils.escapeHtml4(obj[17].toString()): " - " %>%</td>											
-											<td class=""  style=" border: 1px solid black;text-align: left;"><%if(obj[23]!=null){%><%=StringEscapeUtils.escapeHtml4(obj[23].toString())%><%} %></td>
-										</tr>
-									<%milcount1++;}} %>
-								<%} else{ %>
-								<tr><td class="" colspan="8" style="border: 1px solid black; text-align: center;" > No SubSystems</td></tr>
-								<%}}else{ %>
-									<tr><td class="" colspan="8" style="border: 1px solid black; text-align: center;" > No SubSystems</td></tr>
-								<%} %>
-
-						</tbody>
 					</table>
+<% {
+		boolean ade = "ADE".equalsIgnoreCase(labcode);
+%>
+	<table class="dlrl-table dlrl-small" style="width: <%=ade ? "690px" : "1020px"%>;">
+		<colgroup>
+			<col style="width:3%;"><col style="width:4%;"><col style="width:4%;"><col style="width:37%;"><col style="width:9%;"><col style="width:9%;"><col style="width:9%;"><col style="width:7%;"><col style="width:7%;"><col style="width:11%;">
+		</colgroup>
+		<thead>
+			<tr>
+				<td colspan="10" style="border: 0">
+					<p class="dlrl-legend">
+						<span class="notassign">NA</span> : Not Assigned &nbsp;
+						<span class="assigned">AA</span> : Activity Assigned &nbsp;
+						<span class="ongoing">OG</span> : On Going &nbsp;
+						<span class="delay">DO</span> : Delay - On Going &nbsp;
+						<span class="ongoing">RC</span> : Review &amp; Close &nbsp;
+						<span class="delay">FD</span> : Forwarded With Delay &nbsp;
+						<span class="completed">CO</span> : Completed &nbsp;
+						<span class="completeddelay">CD</span> : Completed with Delay &nbsp;
+						<span class="inactive">IA</span> : InActive &nbsp;
+						<span class="delaydays">DD</span> : Delayed days
+					</p>
+				</td>
+			</tr>
+			<tr>
+				<th>SN</th>
+				<th>MS</th>
+				<th>L</th>
+				<th>System/ Subsystem/ Activities</th>
+				<th>Start Date</th>
+				<th>ADC</th>
+				<th>PDC</th>
+				<th>Progress</th>
+				<th>Status(DD)</th>
+				<th>Remarks</th>
+			</tr>
+		</thead>
+		<tbody>
+		<%
+			int serialNo = 1;
+			List<Object[]> actionRows = ActionPlanSixMonths != null ? ActionPlanSixMonths : new ArrayList<Object[]>();
+			for(Object[] obj : actionRows){
+				int lvl = Integer.parseInt(obj[26].toString());
+				if(lvl > Integer.parseInt(levelid)) continue;
+
+				Object idObj = obj[lvl + 1];
+				long milActId = idObj != null ? Long.parseLong(idObj.toString()) : 0;
+				MilestoneActivityFutureProgress fp = milActId > 0 && futureMap != null ? futureMap.get(milActId) : null;
+
+				int currentProgress = obj[16] != null ? Integer.parseInt(obj[16].toString()) : 0;
+				int shownProgress   = fp != null && fp.getProgress() != null ? Math.max(fp.getProgress().intValue(), currentProgress) : currentProgress;
+				String shownRemarks = fp != null && fp.getRemarks() != null ? fp.getRemarks()
+									: (obj[28] != null ? obj[28].toString() : "");
+
+				Map<Integer,String> levelMap = lvl==1 ? treeMapLevOne : lvl==2 ? treeMapLevTwo : lvl==3 ? treeMapLevThree
+											: lvl==4 ? treeMapLevFour : lvl==5 ? treeMapLevFive : null;
+				String levelLabel = "";
+				if(levelMap != null && idObj != null && levelMap.get(Integer.parseInt(idObj.toString())) != null){
+					levelLabel = levelMap.get(Integer.parseInt(idObj.toString()));
+				}
+
+				LocalDate today = LocalDate.now();
+				LocalDate endDate = LocalDate.parse(obj[8].toString());
+				LocalDate orgEndDate = LocalDate.parse(obj[29].toString());
+				LocalDate completionDate = obj[18] != null ? LocalDate.parse(obj[18].toString()) : null;
+		%>
+			<tr>
+				<td style="text-align: center;"><%=serialNo++%></td>
+				<td style="text-align: center;">M<%=dlrlText(obj,22)%></td>
+				<td style="text-align: center;"><%=StringEscapeUtils.escapeHtml4(levelLabel)%></td>
+				<td style="<%if(lvl==0){%>font-weight: bold;<%}%>"><%=lvl <= 5 ? dlrlText(obj,9+lvl) : " - "%></td>
+				<td style="text-align: center;"><%=dlrlDate(obj,7,sdf1,sdf)%></td>
+				<td style="text-align: center;"><%=currentProgress >= 100 && completionDate != null ? dlrlDate(obj,18,sdf1,sdf) : "-"%></td>
+				<td style="text-align: center; font-weight: bold;">
+					<% if(!endDate.isEqual(orgEndDate)){ %><%=dlrlDate(obj,8,sdf1,sdf)%><br><% } %>
+					<%=dlrlDate(obj,29,sdf1,sdf)%>
+				</td>
+				<td style="text-align: center;"><%=shownProgress%>%</td>
+				<td style="text-align: center;">
+					<% if(currentProgress==0){ %>
+						<span class="assigned">AA</span>
+					<% } else if(currentProgress<100 && !orgEndDate.isBefore(today)){ %>
+						<span class="ongoing">OG</span>
+					<% } else if(currentProgress<100){ %>
+						<span class="delay">DO (<%=ChronoUnit.DAYS.between(orgEndDate, today)%>)</span>
+					<% } else if(completionDate!=null && !completionDate.isAfter(orgEndDate)){ %>
+						<span class="completed">CO</span>
+					<% } else if(completionDate!=null){ %>
+						<span class="completeddelay">CD (<%=ChronoUnit.DAYS.between(orgEndDate, completionDate)%>)</span>
+					<% } else { %>
+						<span class="assigned">AA</span>
+					<% } %>
+				</td>
+				<td><%=StringEscapeUtils.escapeHtml4(shownRemarks)%></td>
+			</tr>
+		<%  }
+			if(serialNo == 1){ %>
+			<tr><td colspan="10" style="text-align: center;">Nil</td></tr>
+		<% } %>
+		</tbody>
+	</table>
+<% } %>
 	
 	
 	
 	 <h1 class="break"></h1> 
+
+<%-- ============================ ANNEXURE B ============================ --%>
 	
 			<div  align="center" style="text-decoration: underline">Annexure - B</div>		
 				<table style=" margin-left: 8px; width: 950px; margin-top:5px;font-size: 16px; border-collapse: collapse;" >
@@ -359,15 +375,17 @@ p{
 		<tbody>
 		<%	int itemNo = 0;
 			// column order: demand date, approval, RFP, TEC, TPC, supply order, delivery
-			int[] dateCols = {1, 4, 1, 5, 6, 7, 9};
+			int[] dateCols = {1, 4, 13, 5, 6, 7, 9};
 			if(procurementDetails != null){
 				for(Object[] obj : procurementDetails){ %>
 			<tr>
 				<td style="text-align: center;"><%=++itemNo%></td>
 				<td><%=dlrlText(obj,3)%></td>
 				<td style="text-align: right;"><%=dlrlText(obj,2)%></td>
-				<td style="text-align: center;">-</td>
-				<% for(int col : dateCols){ %><td style="text-align: center;"><%=StringEscapeUtils.escapeHtml4(dlrlDate(obj,col,sdf1,sdf))%></td><% } %>
+				<td style="text-align: center;"><%=dlrlText(obj,12)%></td>
+				<% for(int col : dateCols){ %>
+				<td style="text-align: center;"><%=StringEscapeUtils.escapeHtml4(dlrlDate(obj,col,sdf1,sdf))%></td>
+				<% } %>
 				<td><%=dlrlText(obj,11)%></td>
 			</tr>
 		<%	}	}
@@ -676,8 +694,10 @@ p{
 									</table>	
 <% } /* end of Annexure B */ %>
 						<h1 class="break"></h1>
+
+<%-- ============================ ANNEXURE C ============================ --%>
 						
-											<div align="center" style="text-decoration: underline">Annexure - C</div>		
+			<div align="center" style="text-decoration: underline">Annexure - C</div>		
 					<table style="  <% if(labcode.equalsIgnoreCase("ADE")){%>width:690px;<%}else{%> width:1020px<%}%> ; margin-top:5px;font-size: 16px;margin-left:8px;margin-bottom:8px; border-collapse: collapse;" >
 						<tr>
 							<th colspan="8" style="text-align: left; font-weight: 700;"><br>Financial Status presented during the review</th>
@@ -695,9 +715,10 @@ p{
 		else headGroups.add(expenditureHeads);
 		int headTables = headGroups.size();
 
-		String[] amountFields = {"sanctioned", "expenditure", "commitment", "inPipeline", "balance"};
+		String[] amountFields = {"sanctionedRe","sanctionedFe","expenditureRe","expenditureFe","commitmentRe","commitmentFe",
+								 "inPipelineRe","inPipelineFe","balanceRe","balanceFe"};
 		for(int z=0; z<headTables; z++){
-			List<?> headRows = expenditureHeads != null && z < expenditureHeads.size() ? (List<?>) expenditureHeads : null;
+			List<?> headRows = (List<?>) headGroups.get(z);
 			boolean uploaded = false;   // becomes true when any amount is present; the TOTAL row stays blank otherwise
 			BigDecimal[] totals = new BigDecimal[amountFields.length];
 			Arrays.fill(totals, new BigDecimal("0.00"));
@@ -705,26 +726,30 @@ p{
 	<% if(headTables > 1 && ProjectDetail != null && z < ProjectDetail.size()){ %>
 		<div class="dlrl-title">Project : <%=dlrlText(ProjectDetail.get(z),1)%><% if(z > 0){ %> (SUB)<% } %></div>
 	<% } %>
-	<table class="dlrl-table">
+	<table class="dlrl-table dlrl-small">
 		<thead>
 			<tr>
-				<th rowspan="3" style="width: 17%;">Minor Head</th>
-				<th rowspan="2" style="width: 28%;">Major Head 4076 &#8211; Capital<br>Sub Major Head &#8211; 05</th>
-				<th style="width: 11%;">Sanctioned</th>
-				<th style="width: 11%;">Expenditure</th>
-				<th style="width: 11%;">Commitment</th>
-				<th style="width: 11%;">In-Pipeline</th>
-				<th style="width: 11%;">Balance</th>
+				<th colspan="12" style="text-align: left;">Major Head 4076 &#8211; Capital, Sub Major Head &#8211; 05<span style="float: right; font-weight: normal;">(&#8377; in Cr.)</span></th>
 			</tr>
-			<tr><th colspan="5">(&#8377; in Cr)</th></tr>
 			<tr>
-				<th>Heads of Expenditure</th>
-				<th>Total (FE)</th><th>Total (FE)</th><th>Total (FE)</th><th>Total (FE)</th><th>Total (FE)</th>
+				<th rowspan="3" style="width: 10%;">Minor Heads</th>
+				<th rowspan="3" style="width: 22%;">Budget Head Description</th>
+				<th colspan="2" rowspan="2">Sanctioned Funds</th>
+				<th colspan="6">Expenditure</th>
+				<th colspan="2" rowspan="2">Balance Funds</th>
+			</tr>
+			<tr>
+				<th colspan="2">Spent</th>
+				<th colspan="2">Commitments</th>
+				<th colspan="2">In-Pipeline</th>
+			</tr>
+			<tr>
+				<% for(int c=0;c<5;c++){ %><th style="width: 7.6%;">RE</th><th style="width: 7.6%;">FE</th><% } %>
 			</tr>
 		</thead>
 		<tbody>
 		<% if(headRows == null || headRows.isEmpty()){ %>
-			<tr><td colspan="7" style="text-align: center;">No data found</td></tr>
+			<tr><td colspan="12" style="text-align: center;">No data found</td></tr>
 		<% } else {
 				for(int r=0; r<headRows.size(); r++){
 					Object row = headRows.get(r);
@@ -752,8 +777,12 @@ p{
 			</tr>
 		<%  } %>
 			<tr>
-				<td colspan="2" style="text-align: right;"><b>TOTAL</b></td>
+				<td colspan="2" style="text-align: left;"><b>Total &#8377; in Cr</b></td>
 				<% for(BigDecimal total : totals){ %><td style="text-align: right;"><b><%= uploaded ? total.toPlainString() : "" %></b></td><% } %>
+			</tr>
+			<tr>
+				<td colspan="2" style="text-align: left;"><b>Total (RE + FE) &#8377; in Cr</b></td>
+				<% for(int f=0; f<totals.length; f+=2){ %><td colspan="2" style="text-align: right;"><b><%= uploaded ? totals[f].add(totals[f+1]).toPlainString() : "" %></b></td><% } %>
 			</tr>
 		<% } %>
 		</tbody>
@@ -949,30 +978,113 @@ p{
 						
 <% } /* end of Annexure C */ %>
 						<h1 class="break"></h1>
-											<div align="center" style="text-decoration: underline">Annexure - D</div>		
-						<table style=" <% if(labcode.equalsIgnoreCase("ADE")){%>width:690px;<%}else{%> width:1020px<%}%> ; margin-top:5px;font-size: 16px; border-collapse: collapse; margin-left:8px">
+
+<%-- ============================ ANNEXURE D : Status update and Action Plan of Technical milestones ============================ --%>
+		<div align="center" style="text-decoration: underline">Annexure - D</div>	
+	<table style="width: <%="ADE".equalsIgnoreCase(labcode) ? "690px" : "1020px"%>; margin-top:5px;font-size: 16px; border-collapse: collapse; margin-left: 8px;">
 						<tr>
-							<th colspan="8" style="text-align: left; font-weight: 700;">Major milestones to be completed in next <%if("EB".equalsIgnoreCase(committeeshortname)){ %> 06 <%}else{ %> 03 <%} %> months along with the financial outlay.</th>
+							<th colspan="8" style="text-align: left; font-weight: 700;">Status update and Action Plan of Technical milestones.</th>
 						</tr>
-					</table>
-<% if(isDlrl){
-		Map<Integer,String> treeMapLevThree = (Map<Integer,String>) request.getAttribute("treeMapLevThree");
-		Map<Integer,String> treeMapLevFour  = (Map<Integer,String>) request.getAttribute("treeMapLevFour");
-		Map<Integer,String> treeMapLevFive  = (Map<Integer,String>) request.getAttribute("treeMapLevFive");
-%>
-	<table class="dlrl-table dlrl-small">
+					</table>	
+	<table class="dlrl-table" style="width: <%="ADE".equalsIgnoreCase(labcode) ? "690px" : "1020px"%>;">
 		<colgroup>
-			<col style="width:3%;"><col style="width:3%;"><col style="width:3%;">
-			<col style="width:13%;"><col style="width:7%;"><col style="width:7%;"><col style="width:6%;">
-			<col style="width:8%;">
-			<col style="width:7%;"><col style="width:6%;"><col style="width:6%;">
-			<col style="width:7%;"><col style="width:9%;">
-			<col style="width:4%;"><col style="width:5%;">
-			<col style="width:6%;">
+			<col style="width:6%;"><col style="width:26%;"><col style="width:14%;"><col style="width:15%;"><col style="width:14%;"><col style="width:15%;"><col style="width:10%;">
 		</colgroup>
 		<thead>
 			<tr>
-				<td colspan="16" style="border: 0">
+				<th rowspan="2">S. No</th>
+				<th colspan="2">As per Project Proposal / SoC</th>
+				<th>Actual Progress as on Date</th>
+				<th colspan="2">Future Action Plan</th>
+				<th>Impact on Project PDC</th>
+			</tr>
+			<tr>
+				<th>Technical Milestone</th>
+				<th>Milestone Completion Date</th>
+				<th>Percentage Completion of Technical Milestone</th>
+				<th>Expected Date of Completion (if delayed)</th>
+				<th>Action Plan (if delayed)</th>
+				<th>Overall Delay in Months</th>
+			</tr>
+		</thead>
+		<tbody>
+		<%
+			int serialNo = 1;
+			List<Object[]> actionRows = MilestoneDetails6 != null ? MilestoneDetails6 : new ArrayList<Object[]>();
+			for(Object[] obj : actionRows){
+				int lvl = Integer.parseInt(obj[21].toString());
+				if(lvl > Integer.parseInt(levelid)) continue;
+
+				Object idObj = obj[lvl + 1];
+				long milActId = idObj != null ? Long.parseLong(idObj.toString()) : 0;
+				MilestoneActivityFutureProgress fp = milActId > 0 && futureMap != null ? futureMap.get(milActId) : null;
+
+				int currentProgress = obj[17] != null ? Integer.parseInt(obj[17].toString()) : 0;
+				int savedProgress   = (fp != null && fp.getProgress() != null) ? fp.getProgress().intValue() : currentProgress;
+				int shownProgress   = Math.max(savedProgress, currentProgress);
+
+				String shownExpectedDate = currentProgress < 100 && fp != null && fp.getExpectedDate() != null
+									? sdf.format(sdf1.parse(fp.getExpectedDate().toString())) : "-";
+				String shownPlan     = currentProgress < 100 && fp != null && fp.getActionPlan() != null && !fp.getActionPlan().isEmpty()
+									? StringEscapeUtils.escapeHtml4(fp.getActionPlan()) : "-";
+				String shownImpact   = fp != null && fp.getPdcImpact() != null ? fp.getPdcImpact() : "";
+				String delayText     = "Y".equals(shownImpact) && fp.getDelayMonths() != null ? fp.getDelayMonths().toString()
+									: "N".equals(shownImpact) && currentProgress < 100 ? "Nil" : "-";
+
+				LocalDate today = LocalDate.now();
+				LocalDate endDate = LocalDate.parse(obj[8].toString());
+				LocalDate orgEndDate = LocalDate.parse(obj[9].toString());
+		%>
+			<tr>
+				<td style="text-align: center;"><%=serialNo++%></td>
+				<td style="<%if(lvl==0){%>font-weight: bold;<%}%>"><%=lvl <= 5 ? dlrlText(obj,10+lvl) : " - "%></td>
+				<td style="text-align: center;">
+					<% if(!endDate.isEqual(orgEndDate)){ %>
+						<span style="font-weight: bold;<%if(endDate.isBefore(today)){%>color: maroon;<%}%>"><%=dlrlDate(obj,8,sdf1,sdf)%></span><br>
+					<% } %>
+					<span style="<%if(endDate.isEqual(orgEndDate)){%>font-weight: bold;<%if(orgEndDate.isBefore(today)){%>color: maroon;<%}}%>"><%=dlrlDate(obj,9,sdf1,sdf)%></span>
+				</td>
+				<td style="text-align: center;"><%=shownProgress%></td>
+				<td style="text-align: center;"><%=shownExpectedDate%></td>
+				<td><%=shownPlan%></td>
+				<td style="text-align: center;"><%=delayText%></td>
+			</tr>
+		<%  }
+			if(serialNo == 1){ %>
+			<tr><td colspan="7" style="text-align: center;">Nil</td></tr>
+		<% } %>
+		</tbody>
+	</table>
+					  <h1 class="break"></h1>
+
+<%-- ============================ ANNEXURE E : action points of the last meeting (same layout as table 4(b) of the minutes) ============================ --%>
+
+					<div align="center" style="text-decoration: underline">Annexure - E</div>
+					<table style="<% if(labcode.equalsIgnoreCase("ADE")){%>width:690px;<%}else{%> width:1020px<%}%> ; margin-top:5px;font-size: 16px;margin-left:8px;margin-bottom:8px; border-collapse: collapse;" >
+						<tr>
+							<th colspan="8" style="text-align: left; font-weight: 700;">Action plan for the next <%= ("PMRB".equalsIgnoreCase(committeeshortname) || "PMRC".equalsIgnoreCase(committeeshortname)) ? "03" : "06" %> months.</th>
+						</tr>
+					</table>
+<% {
+	SimpleDateFormat sdfShort = fc.getRegularDateFormatshort();
+	boolean adeLab = "ADE".equalsIgnoreCase(labcode);
+	int colCount = adeLab ? 7 : 6;
+
+	// group the actions by action number
+	Map<String,List<Object[]>> grouped = new LinkedHashMap<String,List<Object[]>>();
+	if(lastpmrcactions != null){
+		for(Object[] a : lastpmrcactions){
+			if(a == null || a[0] == null) continue;
+			List<Object[]> g = grouped.get(a[0].toString());
+			if(g == null){ g = new ArrayList<Object[]>(); grouped.put(a[0].toString(), g); }
+			g.add(a);
+		}
+	}
+%>
+	<table style="margin-left: 8px; width: <%=adeLab ? "690px" : "1020px"%>; margin-top:5px; font-size: 16px; border-collapse: collapse; border: 1px solid black">
+		<thead>
+			<tr>
+				<td colspan="<%=colCount%>" style="border: 0">
 					<p class="dlrl-legend">
 						<span class="notassign">NA</span> : Not Assigned &nbsp;
 						<span class="assigned">AA</span> : Activity Assigned &nbsp;
@@ -980,269 +1092,107 @@ p{
 						<span class="delay">DO</span> : Delay - On Going &nbsp;
 						<span class="ongoing">RC</span> : Review &amp; Close &nbsp;
 						<span class="delay">FD</span> : Forwarded With Delay &nbsp;
+						<span class="completed">CO</span> : Completed &nbsp;
+						<span class="completeddelay">CD</span> : Completed with Delay &nbsp;
 						<span class="inactive">IA</span> : InActive &nbsp;
 						<span class="delaydays">DD</span> : Delayed days
 					</p>
 				</td>
 			</tr>
 			<tr>
-				<th rowspan="2">SN</th>
-				<th rowspan="2">MS</th>
-				<th rowspan="2">L</th>
-				<th colspan="4">As per Project Proposal / SoC</th>
-				<th rowspan="2">Responsibility</th>
-				<th colspan="3">Actual Progress as on Date</th>
-				<th colspan="2">Future Action Plan</th>
-				<th colspan="2">Impact on Project PDC</th>
-				<th rowspan="2">Remarks</th>
-			</tr>
-			<tr>
-				<th>Technical Milestone</th>
-				<th>Start Date</th>
-				<th>Milestone Completion Date (PDC)</th>
-				<th>Financial Outlay<br>(&#8377; in Cr.)</th>
-				<th>Percentage Completion of Technical Milestone</th>
-				<th>Status(DD)</th>
-				<th>Financial Outlay<br>(&#8377; in Cr.)</th>
-				<th>Expected Date of Completion</th>
-				<th>Action Plan</th>
-				<th>Yes/No</th>
-				<th>Overall Delay in Months</th>
+				<th class="std" style="width: 30px;">SN</th>
+				<th class="std" style="width: 80px;">ID</th>
+				<th class="std" style="width: <%=adeLab ? "300px" : "420px"%>;">Action Point</th>
+				<th class="std" style="width: 80px;">ADC<br>PDC</th>
+				<th class="std" style="width: 155px;">Responsibility</th>
+				<th class="std" style="width: 60px;">Status(DD)</th>
+				<% if(adeLab){ %><th class="std" style="width: 155px;">Remarks</th><% } %>
 			</tr>
 		</thead>
 		<tbody>
 		<%
-			int serialNo = 1;
-			List<Object[]> actionRows = ActionPlanSixMonths != null ? ActionPlanSixMonths : new ArrayList<Object[]>();
-			for(Object[] obj : actionRows){
-				int lvl = Integer.parseInt(obj[26].toString());
-				if(lvl > Integer.parseInt(levelid)) continue;
-
-				Object idObj = obj[lvl + 1];
-				long milActId = idObj != null ? Long.parseLong(idObj.toString()) : 0;
-				MilestoneActivityFutureProgress fp = milActId > 0 && futureMap != null ? futureMap.get(milActId) : null;
-
-				int currentProgress = obj[16] != null ? Integer.parseInt(obj[16].toString()) : 0;
-				int savedProgress   = (fp != null && fp.getProgress() != null) ? fp.getProgress().intValue() : currentProgress;
-				int shownProgress   = Math.max(savedProgress, currentProgress);
-
-				String shownRemarks = (fp != null && fp.getRemarks() != null) ? fp.getRemarks()
-									: (obj[28] != null ? obj[28].toString() : "");
-				String shownExpectedDate = currentProgress < 100 && fp != null && fp.getExpectedDate() != null
-									? sdf.format(sdf1.parse(fp.getExpectedDate().toString())) : "-";
-				String shownProposed = fp != null && fp.getProposedOutlay() != null ? fp.getProposedOutlay().stripTrailingZeros().toPlainString() : "-";
-				String shownActual   = fp != null && fp.getActualOutlay() != null ? fp.getActualOutlay().stripTrailingZeros().toPlainString() : "-";
-				String shownPlan     = currentProgress < 100 && fp != null && fp.getActionPlan() != null && !fp.getActionPlan().isEmpty()
-									? StringEscapeUtils.escapeHtml4(fp.getActionPlan()) : "-";
-				String shownImpact   = fp != null && fp.getPdcImpact() != null ? fp.getPdcImpact() : "";
-				String impactText    = "Y".equals(shownImpact) ? "Yes" : "N".equals(shownImpact) ? "No" : "-";
-				String delayText     = "Y".equals(shownImpact) && fp.getDelayMonths() != null ? fp.getDelayMonths().toString()
-									: "N".equals(shownImpact) && currentProgress < 100 ? "Nil" : "-";
-
-				Map<Integer,String> levelMap = lvl==1 ? treeMapLevOne : lvl==2 ? treeMapLevTwo : lvl==3 ? treeMapLevThree
-											: lvl==4 ? treeMapLevFour : lvl==5 ? treeMapLevFive : null;
-				String levelLabel = "";
-				if(levelMap != null && idObj != null && levelMap.get(Integer.parseInt(idObj.toString())) != null){
-					levelLabel = levelMap.get(Integer.parseInt(idObj.toString()));
+			int sn = 1;
+			LocalDate todayE = LocalDate.now();
+			for(Map.Entry<String,List<Object[]>> grp : grouped.entrySet()){
+				List<Object[]> values = new ArrayList<Object[]>();
+				for(Object[] v : grp.getValue()){
+					if(v[9] != null && !"C".equalsIgnoreCase(v[9].toString())) values.add(v);   // completed actions are not shown
 				}
+				int rowSpan = values.size();
+				boolean firstRow = true;
+				for(Object[] obj : values){
+					String actionstatus = obj[9].toString();
+					int progress = obj[15] != null ? Integer.parseInt(obj[15].toString()) : 0;
+					LocalDate pdcorg   = LocalDate.parse(obj[3].toString());
+					LocalDate endPdc   = LocalDate.parse(obj[4].toString());
+					LocalDate lastdate = obj[13] != null ? LocalDate.parse(obj[13].toString()) : null;
 
-				LocalDate today = LocalDate.now();
-				LocalDate endDate = LocalDate.parse(obj[8].toString());
-				LocalDate orgEndDate = LocalDate.parse(obj[29].toString());
-				LocalDate completionDate = obj[18] != null ? LocalDate.parse(obj[18].toString()) : null;
+					// action id : committee code + meeting number / action number
+					String idText = "";
+					if(obj[17] != null && Long.parseLong(obj[17].toString()) > 0){
+						String committeeCode = obj[21] != null ? obj[21].toString()
+								: (committeescheduleeditdata[8] != null ? committeescheduleeditdata[8].toString().toUpperCase() : " - ");
+						String splCommittee = committeeCode;
+						Map<Integer,String> meetMap = mapEB;
+						if(committeeCode.equalsIgnoreCase("PMRC") || committeeCode.equalsIgnoreCase("PMRB")){
+							LocalDate scheduleDate = obj[20] != null ? LocalDate.parse(obj[20].toString()) : null;
+							splCommittee = (scheduleDate != null && !scheduleDate.isBefore(LocalDate.of(2026, 4, 1))) ? committeeCode : "PMRC";
+							meetMap = mappmrc;
+						}
+						String meetNo = "";
+						String[] idParts = obj[1] != null ? obj[1].toString().split("/") : new String[0];
+						if(meetMap != null && idParts.length > 3){
+							String formattedDate = outputFormat.format(inputFormat.parse(idParts[3]));
+							for(Map.Entry<Integer,String> en : meetMap.entrySet()){
+								if(en.getValue().equalsIgnoreCase(formattedDate)) meetNo = en.getKey().toString();
+							}
+						}
+						idText = splCommittee + " " + meetNo + "/" + (idParts.length > 4 ? idParts[4] : " - ");
+					}
 		%>
 			<tr>
-				<td style="text-align: center;"><%=serialNo++%></td>
-				<td style="text-align: center;">M<%=dlrlText(obj,22)%></td>
-				<td style="text-align: center;"><%=StringEscapeUtils.escapeHtml4(levelLabel)%></td>
-				<td style="<%if(lvl==0){%>font-weight: bold;<%}%>"><%=lvl <= 5 ? dlrlText(obj,9+lvl) : " - "%></td>
-				<td style="text-align: center;"><%=dlrlDate(obj,7,sdf1,sdf)%></td>
-				<td style="text-align: center;">
-					<% if(!endDate.isEqual(orgEndDate)){ %>
-						<span style="font-weight: bold;<%if(endDate.isBefore(today)){%>color: maroon;<%}%>"><%=dlrlDate(obj,8,sdf1,sdf)%></span><br>
-					<% } %>
-					<span style="<%if(endDate.isEqual(orgEndDate)){%>font-weight: bold;<%if(orgEndDate.isBefore(today)){%>color: maroon;<%}}%>"><%=dlrlDate(obj,29,sdf1,sdf)%></span>
+				<td class="std" style="text-align: center;"><%=sn++%></td>
+				<td class="std" style="text-align: center;"><span style="font-size: 14px;"><%=StringEscapeUtils.escapeHtml4(idText)%></span></td>
+				<% if(firstRow){ firstRow = false; %>
+				<td rowspan="<%=rowSpan%>" class="std" style="text-align: left;"><%=obj[2] != null ? StringEscapeUtils.escapeHtml4(obj[2].toString()) : " - "%></td>
+				<% } %>
+				<td class="std" style="text-align: center;">
+					-<br>
+					<span style="font-weight: bold;"><%=sdfShort.format(sdf1.parse(obj[4].toString()))%></span>
+					<% if(!pdcorg.equals(endPdc)){ %><br><span style="font-weight: bold;"><%=sdfShort.format(sdf1.parse(obj[3].toString()))%></span><% } %>
 				</td>
-				<td style="text-align: center;"><%=shownProposed%></td>
-				<td><%=dlrlText(obj,24)%></td>
-				<td style="text-align: center;"><%=shownProgress%>%</td>
-				<td style="text-align: center;">
-					<% if(currentProgress==0){ %>
-						<span class="assigned">AA</span>
-					<% } else if(currentProgress<100 && !orgEndDate.isBefore(today)){ %>
+				<td class="std"><%=obj[11] != null ? StringEscapeUtils.escapeHtml4(obj[11].toString()) : " - "%>, <%=obj[12] != null ? StringEscapeUtils.escapeHtml4(obj[12].toString()) : " - "%></td>
+				<td class="std">
+					<% if("F".equals(actionstatus) && lastdate != null && !pdcorg.isBefore(lastdate)){ %>
+						<span class="ongoing">RC</span>
+					<% } else if("F".equals(actionstatus) && lastdate != null){ %>
+						<span class="delay">FD</span>
+					<% } else if("A".equals(actionstatus) && progress == 0){ %>
+						<span class="assigned">AA <% if(pdcorg.isBefore(todayE)){ %>(<%=ChronoUnit.DAYS.between(pdcorg, todayE)%>)<% } %></span>
+					<% } else if(!pdcorg.isBefore(todayE)){ %>
 						<span class="ongoing">OG</span>
-					<% } else if(currentProgress<100){ %>
-						<span class="delay">DO (<%=ChronoUnit.DAYS.between(orgEndDate, today)%>)</span>
-					<% } else if(completionDate!=null && !completionDate.isAfter(orgEndDate)){ %>
-						<span class="completed">CO</span>
-					<% } else if(completionDate!=null){ %>
-						<span class="completeddelay">CD (<%=ChronoUnit.DAYS.between(orgEndDate, completionDate)%>)</span>
 					<% } else { %>
-						<span class="assigned">AA</span>
+						<span class="delay">DO (<%=ChronoUnit.DAYS.between(pdcorg, todayE)%>)</span>
 					<% } %>
 				</td>
-				<td style="text-align: center;"><%=shownActual%></td>
-				<td style="text-align: center;"><%=shownExpectedDate%></td>
-				<td><%=shownPlan%></td>
-				<td style="text-align: center;"><%=impactText%></td>
-				<td style="text-align: center;"><%=delayText%></td>
-				<td><%=StringEscapeUtils.escapeHtml4(shownRemarks)%></td>
+				<% if(adeLab){ %><td class="std"><%=obj[16] != null ? StringEscapeUtils.escapeHtml4(obj[16].toString()) : " - "%></td><% } %>
 			</tr>
-		<%  }
-			if(serialNo == 1){ %>
-			<tr><td colspan="16" style="text-align: center;">Nil</td></tr>
+		<%	}
+			}
+			if(sn == 1){ %>
+			<tr><td colspan="<%=colCount%>" style="text-align: center;">Nil</td></tr>
 		<% } %>
 		</tbody>
 	</table>
-<% } else { %>
-					<table style="margin-top: 5px; margin-bottom: 0px;  <% if(labcode.equalsIgnoreCase("ADE")){%>width:690px;<%}else{%> width:1020px<%}%> ; font-size: 16px; border-collapse: collapse;border: 1px solid black;margin-left:8px" >
-							 <thead>
-									
-								<tr style="font-size:14px; ">
-									<th class="std"  style=" border: 1px solid black;width:20px !important;">SN</th>
-									<th class="std"  style=" border: 1px solid black;width:20px; ">MS</th>
-									<th class="std"  style=" border: 1px solid black;width:20px; ">L</th>
-									<th class="std"  style=" border: 1px solid black;width:400px;">Action Plan </th>	
-									<th class="std"  style=" border: 1px solid black;width:140px;">Responsibility </th>
-									<th class="std"  style=" border: 1px solid black;width:70px;">PDC</th>	
-									<th class="std"  style=" border: 1px solid black;width:70px;">Progress </th>
-					                 <th class="std"  style=" border: 1px solid black;width:180px;">Remarks</th>
-								</tr>
-							</thead>
-							<tbody style="font-size: 14px;">
-								<%if(ActionPlanSixMonths!=null && ActionPlanSixMonths.size()>0){ 
-									long milecount=1;
-									int countA=1;
-									int countB=1;
-									int countC=1;
-									int countD=1;
-									int countE=1;
-									String mainMileStone=null;
-									String mile=null;
-									String mileA=null;
-									String mileBid=null;
-									if(!ActionPlanSixMonths.isEmpty()){
-										mainMileStone=ActionPlanSixMonths.get(0)[0].toString();
-										mile=ActionPlanSixMonths.get(0)[2].toString();
-										mileA=ActionPlanSixMonths.get(0)[3].toString();
-										mileBid=ActionPlanSixMonths.get(0)[1].toString();
-									}
-									%>
-									<%for(Object[] obj:ActionPlanSixMonths){
-										
-										if(Integer.parseInt(obj[26].toString())<= Integer.parseInt(levelid) ){
-										%>
-										<%  
-										    int lvl = Integer.parseInt(obj[26].toString());
-										
-										        int[] idCols = {1, 2, 3, 4, 5, 6};
-										        Object idObj = obj[idCols[lvl]];
-										        long milActId = idObj != null ? Long.parseLong(idObj.toString()) : 0;
-										
-										        MilestoneActivityFutureProgress fp = milActId > 0 ? futureMap.get(milActId) : null;
-										
-										        int currentProgress = obj[16] != null ? Integer.parseInt(obj[16].toString()) : 0;
-										        int savedProgress   = (fp != null && fp.getProgress() != null) ? fp.getProgress().intValue() : currentProgress;
-										        int shownProgressInt = Math.max(savedProgress, currentProgress);   // never below the current %
-										        String shownProgress = String.valueOf(shownProgressInt);
-										
-										        String shownRemarks = (fp != null && fp.getRemarks() != null) ? fp.getRemarks()
-										                            : (obj[28] != null ? obj[28].toString() : "");
-										
-										%>
-										<tr>
-											<td class="std"  style=" border: 1px solid black;text-align: center"><%=milecount %></td>
-											<td class="std"  style="border: 1px solid black; border:1px solid black; text-align: center;<%if(obj[26].toString().equalsIgnoreCase("0")){%> <%}%> ">M<%=obj[22] !=null?StringEscapeUtils.escapeHtml4(obj[22].toString()): " - "%></td>
-											
-											<td class="std"  style=" border: 1px solid black;text-align: center;border:1px solid black;">
-												<%
-												if(obj[26].toString().equals("0")) {%>
-												<%countA=1;
-													countB=1;
-													countC=1;
-													countD=1;
-													countE=1;
-												}else if(obj[26].toString().equals("1")) {    
-												for (Map.Entry<Integer,String> entry : treeMapLevOne.entrySet()) {
-												if(entry.getKey().toString().equalsIgnoreCase(obj[2].toString())){%>
-													<%=entry.getValue()!=null?StringEscapeUtils.escapeHtml4(entry.getValue()): " - " %>
-												<%}
-												}
-												    countB=1;
-												    countC=1;
-													countD=1;
-													countE=1;
-												}else if(obj[26].toString().equals("2")) { 
-													
-													for(Map.Entry<Integer, String>entry:treeMapLevTwo.entrySet()){
-													if(entry.getKey().toString().equalsIgnoreCase(obj[3].toString())){%>
-													<%=entry.getValue()!=null?StringEscapeUtils.escapeHtml4(entry.getValue()): " - " %>
-													<%	}
-													}
-												%>
-												<%countC=1;
-												countD=1;
-												countE=1;
-												}else if(obj[26].toString().equals("3")) { %>
-												C-<%=countC %>
-												<%countC+=1;
-												countD=1;
-												countE=1;
-												}else if(obj[26].toString().equals("4")) { %>
-												D-<%=countD %>
-												<%
-												countD+=1;
-												countE=1;
-												}else if(obj[26].toString().equals("5")) { %>
-													E-<%=countE %>
-												<%countE++;
-												} %>
-											</td>
-											<td class="std" style="<%if(obj[26].toString().equals("0")) {%>font-weight:bold;<%}%> text-align:left;border:1px solid black;" >
-												<%if(obj[26].toString().equals("0")) {%>
-												<p style="text-align: justify"><%=obj[9]!=null?StringEscapeUtils.escapeHtml4(obj[9].toString()): " - " %></p>
-												<%}else if(obj[26].toString().equals("1")) { %>
-												<p style="text-align: justify"><%=obj[10]!=null?StringEscapeUtils.escapeHtml4(obj[10].toString()): " - "%></p>
-												<%}else if(obj[26].toString().equals("2")) { %>
-												<p style="text-align: justify"><%=obj[11]!=null?StringEscapeUtils.escapeHtml4(obj[11].toString()): " - "%></p>
-												<%}else if(obj[26].toString().equals("3")) { %>
-												<p style="text-align: justify"><%=obj[12]!=null?StringEscapeUtils.escapeHtml4(obj[12].toString()): " - "%></p>
-												<%}else if(obj[26].toString().equals("4")) { %>
-												<p style="text-align: justify"><%=obj[13]!=null?StringEscapeUtils.escapeHtml4(obj[13].toString()): " - "%></p>
-												<%}else if(obj[26].toString().equals("5")) { %>
-												<p style="text-align: justify"><%=obj[14]!=null?StringEscapeUtils.escapeHtml4(obj[14].toString()): " - "%></p>
-												<%}%>
-											</td>
-											<td class="std"  style=" border: 1px solid black;"><%=obj[24]!=null?StringEscapeUtils.escapeHtml4(obj[24].toString()): " - " %>(<%=obj[25]!=null?StringEscapeUtils.escapeHtml4(obj[25].toString()): " - " %>)</td>
-											<td class="std" style="border: 1px solid black; font-size: 12px;font-weight:bold;" >
-											<%=obj[8]!=null?sdf.format(sdf1.parse(StringEscapeUtils.escapeHtml4(obj[8].toString()))):" - " %>
-											<%if(!LocalDate.parse(obj[8].toString()).equals(LocalDate.parse(obj[29].toString()))){ %>
-											<br><%=obj[29]!=null?sdf.format(sdf1.parse(StringEscapeUtils.escapeHtml4(obj[29].toString()))) :" - "%>
-											<%} %>
-											</td>
-											<td class="std"  style=" border: 1px solid black;text-align: center">
-												<%-- <%=obj[16]!=null?StringEscapeUtils.escapeHtml4(obj[16].toString()): " - " %>% --%>
-												<%=shownProgress!=null?StringEscapeUtils.escapeHtml4(shownProgress): " - " %>%
-											</td>											
-								
-											<td  class="std"  style="max-width: 80px;border: 1px solid black;">
-												<%-- <%if(obj[28]!=null){ %> <%=StringEscapeUtils.escapeHtml4(obj[28].toString()) %> <%} %> --%>
-												<%if(shownRemarks!=null){ %> <%=StringEscapeUtils.escapeHtml4(shownRemarks) %> <%} %>
-											</td>
-										</tr>
-									<%milecount++;mile=obj[2].toString();mileA=obj[3].toString();mainMileStone=obj[0].toString();mileBid=obj[1].toString(); }} %>
-								<%} else{ %>
-								<tr><td class="std"  colspan="9" style="text-align:center; "> Nil</td></tr>
-								<%} %>
-						</tbody>				
-					</table>
-<% } /* end of Annexure D */ %>
+<% } %>
 					  <h1 class="break"></h1>
+
+<%-- ============================ ANNEXURE F : Revised PERT Chart ============================ --%>
 						
-											<div align="center" style="text-decoration: underline">Annexure - E</div>		
+											<div align="center" style="text-decoration: underline">Annexure - F</div>		
 					<table style="  <% if(labcode.equalsIgnoreCase("ADE")){%>width:690px;<%}else{%> width:1020px<%}%> ; margin-top:5px;font-size: 16px;margin-left:8px;margin-bottom:8px; border-collapse: collapse;" >
 						<tr>
-							<th colspan="8" style="text-align: left; font-weight: 700;"><br>Revised Gantt Chart</th>
+							<th colspan="8" style="text-align: left; font-weight: 700;"><br>Revised PERT Chart, if applicable</th>
 						</tr>
 					</table>			
 					<%if(MilestoneActivityMain != null && !MilestoneActivityMain.isEmpty()){ %>

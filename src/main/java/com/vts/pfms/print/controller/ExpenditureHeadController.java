@@ -53,6 +53,12 @@ public class ExpenditureHeadController {
 			e.printStackTrace();
 			res.put("success", false);
 			res.put("message", "Error while saving");
+			List<String> detail = new ArrayList<>();
+			String reason = e.getMessage();
+			detail.add(reason != null && !reason.trim().isEmpty()
+					? reason
+					: "The Excel file could not be processed by the server.");
+			res.put("errors", detail);
 		}
 		return res;
 	}
@@ -94,6 +100,26 @@ public class ExpenditureHeadController {
 		map.put("commitment", h != null ? h.getCommitment() : null);
 		map.put("inPipeline", h != null ? h.getInPipeline() : null);
 		map.put("balance", h != null ? h.getBalance() : null);
+		map.put("sanctionedRe", h != null ? h.getSanctionedRe() : null);
+		map.put("sanctionedFe", h != null
+				? (h.getSanctionedFe() != null ? h.getSanctionedFe() : h.getSanctioned())
+				: null);
+		map.put("expenditureRe", h != null ? h.getExpenditureRe() : null);
+		map.put("expenditureFe", h != null
+				? (h.getExpenditureFe() != null ? h.getExpenditureFe() : h.getExpenditure())
+				: null);
+		map.put("commitmentRe", h != null ? h.getCommitmentRe() : null);
+		map.put("commitmentFe", h != null
+				? (h.getCommitmentFe() != null ? h.getCommitmentFe() : h.getCommitment())
+				: null);
+		map.put("inPipelineRe", h != null ? h.getInPipelineRe() : null);
+		map.put("inPipelineFe", h != null
+				? (h.getInPipelineFe() != null ? h.getInPipelineFe() : h.getInPipeline())
+				: null);
+		map.put("balanceRe", h != null ? h.getBalanceRe() : null);
+		map.put("balanceFe", h != null
+				? (h.getBalanceFe() != null ? h.getBalanceFe() : h.getBalance())
+				: null);
 		return map;
 	}
 }

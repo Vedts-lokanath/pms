@@ -4826,14 +4826,16 @@ public class ProjectController
 				//				req.setAttribute("pearlimg", pearlimg);
 
 				req.setAttribute("projectdatadetails", projectdatadetails);
-				req.setAttribute("projectstagelist", service.ProjectStageDetailsList());
+				req.setAttribute("projectstagelist", service.ProjectStageDetailsList(false));
+				req.setAttribute("projectStages", service.ProjectStageDetailsList(true));
 				req.setAttribute("projectid", projectid);
 				req.setAttribute("projectlist", projectlist);
 				req.setAttribute("filesize",file_size);
 				return "project/ProjectDataView" ;
 			}
 
-			req.setAttribute("projectstagelist", service.ProjectStageDetailsList());
+			req.setAttribute("projectstagelist", service.ProjectStageDetailsList(false));
+			req.setAttribute("projectStages", service.ProjectStageDetailsList(true));
 			req.setAttribute("projectid", projectid);
 			req.setAttribute("projectlist", projectlist);
 			req.setAttribute("filesize",file_size);
@@ -4942,6 +4944,7 @@ public class ProjectController
 			projectdatadto.setPEARLImg(pearlimg);
 			projectdatadto.setProcLimit(proclimit);
 			projectdatadto.setCurrentStageId(req.getParameter("projectstageid"));
+			projectdatadto.setCurrentProjectStage(req.getParameter("devstageid"));
 			projectdatadto.setLastPmrcDate(new java.sql.Date(sdf2.parse(pmrcdate).getTime()));
 			projectdatadto.setLastEBDate(new java.sql.Date(sdf2.parse(ebdate).getTime()));
 
@@ -5120,6 +5123,10 @@ public class ProjectController
 			String revisionno=req.getParameter("revisionno");
 			String pmrcdate=req.getParameter("pmrcdate");
 			String ebdate=req.getParameter("ebdate");
+
+			String devStageId = req.getParameter("devstageid");
+			System.out.println("devstageid=" + devStageId + ", rev=" + req.getParameter("rev"));
+
 			
 			// 🔹 Validate file types
 	        if (!isValidFileType(systemconfigimg) || !isValidFileType(systemspecsfile)
@@ -5137,6 +5144,7 @@ public class ProjectController
 			projectdatadto.setProductTreeImg(producttreeimg);
 			projectdatadto.setPEARLImg(pearlimg);
 			projectdatadto.setCurrentStageId(req.getParameter("projectstageid"));
+			projectdatadto.setCurrentProjectStage(devStageId);
 			projectdatadto.setProcLimit(proclimit);
 			projectdatadto.setLastPmrcDate(new java.sql.Date(sdf2.parse(pmrcdate).getTime()));
 			projectdatadto.setLastEBDate(new java.sql.Date(sdf2.parse(ebdate).getTime()));

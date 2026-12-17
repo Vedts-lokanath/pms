@@ -397,4 +397,9 @@ public class PFTSServiceImp implements PFTSService{
 		return dao.getPftsStageDates(fileId);
 	}
 
+	@Override
+	public long updateTenderType(String fileId, String tenderType, String userId) throws Exception {
+		return dao.updateTenderType(fileId, tenderType, userId);
+	}
+
 }

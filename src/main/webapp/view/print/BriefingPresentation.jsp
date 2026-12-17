@@ -498,7 +498,7 @@ String labCode = (String) session.getAttribute("labcode");
 					<table class="subtables bp-48" >
 						<thead>
 							<tr>
-								<td colspan="7" class="border-0">
+								<td colspan="10" class="border-0">
 									<p class="bp-49">
 										<span class="notassign">NA</span> : Not Assigned &nbsp;&nbsp;
 										<span class="assigned">AA</span> : Activity Assigned &nbsp;&nbsp; 
@@ -517,7 +517,8 @@ String labCode = (String) session.getAttribute("labcode");
 								<th class="width15">SN</th>
 								<th class="width20">ID</th>
 								<th class="width315">Recommendation Point</th>
-								<th class="width100">ADC <br> PDC</th>
+								<th class="width100">ADC </th>
+								<th class="width100">PDC </th>
 								<th class="width200">Responsible agency/person</th>
 								<th class="width70">Status(DD)</th>
 								<th class="width250">Remarks</th>
@@ -526,7 +527,7 @@ String labCode = (String) session.getAttribute("labcode");
 						<tbody>
 							<% if (lastpmrcminsactlist.get(z).size() == 0) { %>
 							<tr>
-								<td colspan="7" class="text-center">Nil</td>
+								<td colspan="10" class="text-center">Nil</td>
 							</tr>
 							<%
 							} else if (lastpmrcminsactlist.get(z).size() > 0) {
@@ -584,6 +585,8 @@ String labCode = (String) session.getAttribute("labcode");
 								<%}else { %>
 									<span class="notassign"> - </span><br>
 								<%} %>
+								</td>
+								<td class="text-center">
 								<%if(obj[8]!= null && !LocalDate.parse(obj[8].toString()).equals(LocalDate.parse(obj[7].toString())) ){ %><span class="text-dark font-weight-bold"><%=sdf.format(sdf1.parse(obj[8].toString()))%></span><br><%} %>	
 								<%if(obj[7]!= null && !LocalDate.parse(obj[7].toString()).equals(LocalDate.parse(obj[6].toString())) ){ %><span class="text-dark font-weight-bold"><%=sdf.format(sdf1.parse(obj[7].toString()))%></span><br><%} %>
 								<%if(obj[6]!= null){ %><span><%=sdf.format(sdf1.parse(obj[6].toString()))%></span><br><%} %>
@@ -632,7 +635,7 @@ String labCode = (String) session.getAttribute("labcode");
 						} %>
 							<% if (i == 1) { %>
 							<tr>
-								<td colspan="7" class="text-center">Nil</td>
+								<td colspan="10" class="text-center">Nil</td>
 							</tr>
 							<% } %><% } %>
 					</tbody>
@@ -669,7 +672,7 @@ String labCode = (String) session.getAttribute("labcode");
 					<table class="subtables bp-48" >
 						<thead>
 							<tr>
-								<td colspan="7" class="border-0">
+								<td colspan="10" class="border-0">
 									<p class="bp-49">
 										<span class="notassign">NA</span> : Not Assigned &nbsp;&nbsp;
 										<span class="assigned">AA</span> : Activity Assigned &nbsp;&nbsp; 
@@ -688,7 +691,8 @@ String labCode = (String) session.getAttribute("labcode");
 								<th class="width15">SN</th>
 								<th class="width30">ID</th>
 								<th class="width280">Action Point</th>
-								<th class="width95">ADC <br>PDC</th>
+								<th class="width95">ADC</th>
+								<th class="width95">PDC</th>
 								<!-- <th style="width: 95px;">ADC</th> -->
 								<th class="width205">Responsible agency/person</th>
 								<th class="width80">Status(DD)</th>
@@ -699,7 +703,7 @@ String labCode = (String) session.getAttribute("labcode");
 						<tbody>
 							<% if (lastpmrcactions.get(z).size() == 0) { %>
 							<tr>
-								<td colspan="7" class="text-center">Nil</td>
+								<td colspan="10" class="text-center">Nil</td>
 							</tr>
 							<% } else if (lastpmrcactions.size() > 0) {
 								Map<String,List<Object[]>> list = lastpmrcactions.get(z)!=null ? lastpmrcactions.get(z).stream()
@@ -761,7 +765,8 @@ String labCode = (String) session.getAttribute("labcode");
 										<%}else{ %>
 												-									
 										<%} %>
-									<br>
+								</td>
+								<td class="text-center">
 									<span <%if(endPdc.isAfter(today) || endPdc.isEqual(today)) {%>class="text-dark font-weight-bold" <%} else{%> class="bp-50" <%} %>>
 									<%= sdf.format(sdf1.parse(obj[4].toString()))%> 
 									</span>
@@ -932,7 +937,7 @@ String labCode = (String) session.getAttribute("labcode");
 					<table class="subtables bp-55" >
 						<thead>
 							<tr>
-								<td colspan="10" class="border-0">
+								<td colspan="12" class="border-0">
 									<p class="bp-49">
 										<span class="notassign">NA</span> : Not Assigned &nbsp;&nbsp;
 										<span class="assigned">AA</span> : Activity Assigned &nbsp;&nbsp; 
@@ -954,7 +959,8 @@ String labCode = (String) session.getAttribute("labcode");
 								<th class="width70">L</th>
 								<th class="width350">System/ Subsystem/ Activities</th>
 								<th class="width100" >Start Date</th>
-								<th class="width100">ADC<br>PDC</th>
+								<th class="width100">ADC</th>
+								<th class="width100">PDC</th>
 								<!-- <th style="width: 150px;">ADC</th> -->
 								<th class="width70">Progress</th>
 								<th class="width70">Status(DD)</th>
@@ -1049,8 +1055,6 @@ String labCode = (String) session.getAttribute("labcode");
 							</td>
 							<td class="text-center" ><%= obj[7]!=null? sdf.format(sdf1.parse(obj[7].toString())) : " - " %></td>
 							<td class="text-center">
-
-								
 								<% 
 								LocalDate StartDate = LocalDate.parse(obj[7].toString());
 								LocalDate EndDate = LocalDate.parse(obj[8].toString());
@@ -1080,18 +1084,16 @@ String labCode = (String) session.getAttribute("labcode");
 									
 								 <% } else {  %> <span>- </span><% } %>
 								<br>
-								<% if (!LocalDate.parse(obj[8].toString()).isEqual(LocalDate.parse(obj[9].toString()))) {
+							</td>
+							<td class="text-center">
+							<% if (!LocalDate.parse(obj[8].toString()).isEqual(LocalDate.parse(obj[9].toString()))) {
 									boolean incident=true;
 									%>
 								<span class="font-weight-bold"><%=sdf.format(sdf1.parse(obj[8].toString()))%></span><br> 
 								<%}%> 
 								<span  class="font-weight-bold"><%=sdf.format(sdf1.parse(obj[9].toString()))%></span>
-								
 							</td>
-					
-							<td class="text-center"><%=obj[17]%>%</td>
-							
-							
+							<td class="text-center"><%=obj[17]%>%</td>							
 							<td class="text-center">	
 								
 									<%if(Progess==0){ %>
@@ -1127,7 +1129,7 @@ String labCode = (String) session.getAttribute("labcode");
 						count1++;serial++;}}
 						%>
 						<% } else { %>
-						<tr><td colspan="10" class="text-center">Nil</td></tr>
+						<tr><td colspan="12" class="text-center">Nil</td></tr>
 						<% } %>
 					</table>
 					<div id="milestoneactivitychange"></div>
@@ -1174,7 +1176,7 @@ String labCode = (String) session.getAttribute("labcode");
 					<table class="subtables bp-55" >
 						<thead>
 							<tr>
-								<td colspan="10" class="border-0">
+								<td colspan="12" class="border-0">
 									<p class="bp-49">
 										<span class="notassign">NA</span> : Not Assigned &nbsp;&nbsp;
 										<span class="assigned">AA</span> : Activity Assigned &nbsp;&nbsp; 
@@ -1196,7 +1198,8 @@ String labCode = (String) session.getAttribute("labcode");
 								<th class="width70">L</th>
 								<th class="width350">System/ Subsystem/ Activities</th>
 								<th class="width100" >Start Date</th>
-								<th class="width100">ADC<br>PDC</th>
+								<th class="width100">ADC</th>
+								<th class="width100">PDC</th>
 								<!-- <th style="width: 150px;">ADC</th> -->
 								<th class="width70">Progress</th>
 								<th class="width70">Status(DD)</th>
@@ -1321,16 +1324,15 @@ String labCode = (String) session.getAttribute("labcode");
 										> <%=sdf.format(sdf1.parse(obj[24].toString()))%> </span>
 									
 								 <% } else {  %> <span>- </span><% } %>
-								<br>
+							</td>
+							<td class="text-center">
 								<% if (!LocalDate.parse(obj[8].toString()).isEqual(LocalDate.parse(obj[9].toString()))) {
 									boolean incident=true;
 									%>
 								<span class="font-weight-bold"><%=sdf.format(sdf1.parse(obj[8].toString()))%></span><br> 
 								<%}%> 
 								<span  class="font-weight-bold"><%=sdf.format(sdf1.parse(obj[9].toString()))%></span>
-								
 							</td>
-					
 							<td class="text-center"><%=obj[17]%>%</td>
 							
 							
@@ -1369,7 +1371,7 @@ String labCode = (String) session.getAttribute("labcode");
 						count1++;serial++;}}
 						%>
 						<% } else { %>
-						<tr><td colspan="10" class="text-center">Nil</td></tr>
+						<tr><td colspan="12" class="text-center">Nil</td></tr>
 						<% } %>
 					</table>
 					<div id="milestoneactivitychange"></div>
@@ -1731,7 +1733,7 @@ String labCode = (String) session.getAttribute("labcode");
 								<!-- <th style="width: 100px;" rowspan="1">ADC</th> -->
 								<th class="width160" rowspan="1">Responsibility</th>
 								<th class="width50" rowspan="1">Status(DD)</th>
-								<th class="width200" rowspan="1">Remarks</th>
+								<th class="width200" rowspan="1">Impact</th>
 								
 							</tr>
 							<tr>
@@ -1739,7 +1741,7 @@ String labCode = (String) session.getAttribute("labcode");
 								<th class="text-center width110">Probability<br>(1-10)</th>
 								<th class="text-center width110">RPN<br>(1-100)</th>
 								<th class="width200" colspan="3">Mitigation Plans</th>
-								<th class="width200" colspan="2">Impact</th>
+								<th class="width200" colspan="2">Remarks</th>
 							</tr>
 
 						</thead>
@@ -1888,7 +1890,6 @@ String labCode = (String) session.getAttribute("labcode");
 					</div>
 					</div>
 				
-
 				<div class="content">
 					<% for (int z = 0; z < 1; z++) { %>
 					<% if (ProjectDetail.size() > 1) { %>
@@ -1898,11 +1899,16 @@ String labCode = (String) session.getAttribute("labcode");
 					<% } %>
 
 					<!-- CALL Pfms_Milestone_PDC_New(:projectid, :interval) -->
-					<% boolean showNewPlan = "DLRL".equalsIgnoreCase((String) session.getAttribute("labcode"));  %>
-					<table class="subtables bp-55 <%=showNewPlan ? "ap-slide-table" : ""%>" >
+					<%
+						boolean isDLRL   = "DLRL".equalsIgnoreCase(labCode);   // compact table (as per picture)
+						boolean showResp = !"ADE".equalsIgnoreCase(labCode);   // Responsibility column (full layout only)
+						// DLRL = 12 columns ; other labs = 17 columns (16 when Responsibility is hidden for ADE)
+						int totalCols = isDLRL ? 12 : (showResp ? 17 : 16);
+					%>
+					<table class="subtables bp-55 <%=isDLRL ? "ap-slide-table" : ""%>" >
 						<thead>
 							<tr>
-								<td colspan="<%=showNewPlan ? 17 : 10%>" class="border-0">
+								<td colspan="<%=totalCols%>" class="border-0">
 									<p class="bp-49">
 										<span class="notassign">NA</span> : Not Assigned &nbsp;&nbsp;
 										<span class="assigned">AA</span> : Activity Assigned &nbsp;&nbsp; 
@@ -1918,167 +1924,112 @@ String labCode = (String) session.getAttribute("labcode");
 								</td>
 							</tr>
 
-							<% if (showNewPlan) { %>
-							<!-- Group headers -->
+							<% if (isDLRL) { %>
+							<!-- ================= DLRL : compact layout (12 columns) ================= -->
+							<tr>
+								<th rowspan="2">SN</th>
+								<th rowspan="2">MS</th>
+								<th rowspan="2">L</th>
+								<th colspan="3">As per Project Proposal / SoC</th>
+								<th colspan="2">Actual Progress as on Date</th>
+								<th colspan="2">Future Action Plan</th>
+								<th colspan="2">Impact on Project PDC</th>
+							</tr>
+							<tr>
+								<th>Technical Milestone</th>
+								<th>Milestone Completion Date (PDC)</th>
+								<th>Financial Outlay<br>(&#8377; in Cr.)</th>
+
+								<th>Percentage Completion of Technical Milestone</th>
+								<th>Financial Outlay<br>(&#8377; in Cr.)</th>
+
+								<th>Expected Date of Completion</th>
+								<th>Action Plan</th>
+
+								<th>Yes/No</th>
+								<th>Overall Delay in Months</th>
+							</tr>
+							<% } else { %>
+							<!-- ================= Other labs : full layout (17 columns) ================= -->
 							<tr>
 								<th rowspan="2">SN</th>
 								<th rowspan="2">MS</th>
 								<th rowspan="2">L</th>
 								<th colspan="4">As per Project Proposal / SoC</th>
-								<th rowspan="2">Responsibility</th>
+								<% if (showResp) { %><th rowspan="2">Responsibility</th><% } %>
 								<th colspan="3">Actual Progress as on Date</th>
 								<th colspan="2">Future Action Plan</th>
 								<th colspan="2">Impact on Project PDC</th>
 								<th rowspan="2">Remarks</th>
 								<th rowspan="2">Info</th>
 							</tr>
-							<!-- Sub headers -->
 							<tr>
 								<th>Technical Milestone</th>
 								<th>Start Date</th>
 								<th>Milestone Completion Date (PDC)</th>
 								<th>Financial Outlay<br>(&#8377; in Cr.)</th>
-								
+
 								<th>Percentage Completion of Technical Milestone</th>
 								<th>Status(DD)</th>
 								<th>Financial Outlay<br>(&#8377; in Cr.)</th>
-								
+
 								<th>Expected Date of Completion</th>
 								<th>Action Plan</th>
-								
+
 								<th>Yes/No</th>
 								<th>Overall Delay in Months</th>
-							</tr>
-							<% } else { %>
-							<tr>
-								<th class="width15">SN</th>
-								<th class="width20">MS</th>
-								<th class="width50">L</th>
-								<th class="width265">Action Plan</th>
-								<th class="width100" >Start Date</th>
-								<th class="width110">PDC</th>
-								<%if(!session.getAttribute("labcode").toString().equalsIgnoreCase("ADE")) {%>
-									<th class="width200">Responsibility </th>
-									<%} %>
-								<th class="width50">Progress</th>
-								<th class="width50 pr-1">Status(DD)</th>
-								<th class="width220">Remarks</th>
-								<th class="width30">Info</th>
 							</tr>
 							<% } %>
 						</thead>
 						<tbody>
 							<%
 							if (actionplanthreemonths.get(z).size() > 0) {
-								long count1 = 1;
-								int countA = 1;
-								int countB = 1;
-								int countC = 1;
-								int countD = 1;
-								int countE = 1;
-
 								int serialno = 1;
 								for (Object[] obj : actionplanthreemonths.get(z)) {
 
 									if (Integer.parseInt(obj[26].toString()) <= Integer.parseInt(levelid)) {
-								/*  if(obj[26].toString().equals("0")||obj[26].toString().equals("1")){ */
 							%><% 
 								    int lvl = Integer.parseInt(obj[26].toString());
-								
-								        int[] idCols = {1, 2, 3, 4, 5, 6};
-								        Object idObj = obj[idCols[lvl]];
-								        long milActId = idObj != null ? Long.parseLong(idObj.toString()) : 0;
-								
-								        MilestoneActivityFutureProgress fp = milActId > 0 ? futureMap.get(milActId) : null;
-								
-								        int currentProgress = obj[16] != null ? Integer.parseInt(obj[16].toString()) : 0;
-								        int savedProgress   = (fp != null && fp.getProgress() != null) ? fp.getProgress().intValue() : currentProgress;
-								        int shownProgressInt = Math.max(savedProgress, currentProgress);   // never below the current %
-								        String shownProgress = String.valueOf(shownProgressInt);
-								
-								        String shownRemarks = (fp != null && fp.getRemarks() != null) ? fp.getRemarks()
-								                            : (obj[28] != null ? obj[28].toString() : "");
-									        // new values from futureMap (display only)
-									        LocalDate expectedDate = fp != null ? fp.getExpectedDate() : null;
-									        String shownExpectedDate = currentProgress < 100 && expectedDate != null ? sdf.format(sdf1.parse(expectedDate.toString())) : "-";
-									        String shownProposed = fp != null && fp.getProposedOutlay() != null ? fp.getProposedOutlay().stripTrailingZeros().toPlainString() : "-";
-									        String shownActual   = fp != null && fp.getActualOutlay() != null ? fp.getActualOutlay().stripTrailingZeros().toPlainString() : "-";
-									        String shownPlan     = currentProgress < 100 && fp != null && fp.getActionPlan() != null && !fp.getActionPlan().isEmpty()
-									                             ? org.apache.commons.text.StringEscapeUtils.escapeHtml4(fp.getActionPlan()) : "-";
-									        String shownImpact   = fp != null && fp.getPdcImpact() != null ? fp.getPdcImpact() : "";
-									        String impactText    = "Y".equals(shownImpact) ? "Yes" : "N".equals(shownImpact) ? "No" : "-";
-									        String delayText     = "Y".equals(shownImpact) && fp.getDelayMonths() != null ? fp.getDelayMonths().toString()
-									                             : "N".equals(shownImpact) && currentProgress < 100 ? "Nil" : "-";
-								
-								%>
+
+								    int[] idCols = {1, 2, 3, 4, 5, 6};
+								    Object idObj = obj[idCols[lvl]];
+								    long milActId = idObj != null ? Long.parseLong(idObj.toString()) : 0;
+
+								    MilestoneActivityFutureProgress fp = milActId > 0 ? futureMap.get(milActId) : null;
+
+								    int currentProgress = obj[16] != null ? Integer.parseInt(obj[16].toString()) : 0;
+								    int savedProgress   = (fp != null && fp.getProgress() != null) ? fp.getProgress().intValue() : currentProgress;
+								    int shownProgressInt = Math.max(savedProgress, currentProgress);   // never below the current %
+								    String shownProgress = String.valueOf(shownProgressInt);
+
+								    String shownRemarks = (fp != null && fp.getRemarks() != null) ? fp.getRemarks()
+								                        : (obj[28] != null ? obj[28].toString() : "");
+								    // new values from futureMap (display only)
+								    LocalDate expectedDate = fp != null ? fp.getExpectedDate() : null;
+								    String shownExpectedDate = currentProgress < 100 && expectedDate != null ? sdf.format(sdf1.parse(expectedDate.toString())) : "-";
+								    String shownProposed = fp != null && fp.getProposedOutlay() != null ? fp.getProposedOutlay().stripTrailingZeros().toPlainString() : "-";
+								    String shownActual   = fp != null && fp.getActualOutlay() != null ? fp.getActualOutlay().stripTrailingZeros().toPlainString() : "-";
+								    String shownPlan     = currentProgress < 100 && fp != null && fp.getActionPlan() != null && !fp.getActionPlan().isEmpty()
+								                         ? org.apache.commons.text.StringEscapeUtils.escapeHtml4(fp.getActionPlan()) : "-";
+								    String shownImpact   = fp != null && fp.getPdcImpact() != null ? fp.getPdcImpact() : "";
+								    String impactText    = "Y".equals(shownImpact) ? "Yes" : "N".equals(shownImpact) ? "No" : "-";
+								    String delayText     = "Y".equals(shownImpact) && fp.getDelayMonths() != null ? fp.getDelayMonths().toString()
+								                         : "N".equals(shownImpact) && currentProgress < 100 ? "Nil" : "-";
+
+								    LocalDate StartDate = LocalDate.parse(obj[7].toString());
+								    LocalDate EndDate = LocalDate.parse(obj[8].toString());
+								    LocalDate OrgEndDate = LocalDate.parse(obj[29].toString());
+								    int Progess = Integer.parseInt(obj[16].toString());
+								    LocalDate CompletionDate = obj[18] != null ? LocalDate.parse(obj[18].toString()) : null;
+								    LocalDate Today = LocalDate.now();
+							%>
 
 							<tr>
+								<!-- SN -->
 								<td class="text-center"><%=serialno%></td>
+								<!-- MS -->
 								<td class="text-center">M<%=obj[22]%></td>
-								<%-- <td class="text-center">
-									<%
-									if (obj[26].toString().equals("0")) {
-									%> <!-- L --> <%
-									 countA = 1;
-									 countB = 1;
-									 countC = 1;
-									 countD = 1;
-									 countE = 1;
-									 } else if (obj[26].toString().equals("1")) {
-											for(Map.Entry<Integer,String>entry:treeMapLevOne.entrySet()){
-												if(entry.getKey().toString().equalsIgnoreCase(obj[2].toString())){%>
-													<%=entry.getValue() %>
-											<%}}  
-									 %> 
-									 
-									 
-									 A-<%=countA%> <%
-									/*  countA++;
-									 countB = 1;
-									 countC = 1;
-									 countD = 1;
-									 countE = 1; */
-									 } else if (obj[26].toString().equals("2")) {
-										 
-										 for(Map.Entry<Integer,String>entry:treeMapLevTwo.entrySet()){
-												if(entry.getKey().toString().equalsIgnoreCase(obj[3].toString())){%>
-													<%=entry.getValue() %>
-											<%}}  
-									 %> B-<%=countB%> <%
-								/* 	 countB += 1;
-									 countC = 1;
-									 countD = 1;
-									 countE = 1; */
-									 } else if (obj[26].toString().equals("3")) {
-										 for(Map.Entry<Integer,String>entry:treeMapLevTwo.entrySet()){
-												if(entry.getKey().toString().equalsIgnoreCase(obj[3].toString())){%>
-													<%=entry.getValue() %>
-											<%}}  
-									 
-									 %> C-<%=countC%> <%
-									 countC += 1;
-									 countD = 1;
-									 countE = 1;
-									 } else if (obj[26].toString().equals("4")) {
-										 for(Map.Entry<Integer,String>entry:treeMapLevTwo.entrySet()){
-												if(entry.getKey().toString().equalsIgnoreCase(obj[3].toString())){%>
-													<%=entry.getValue() %>
-											<%}}  
-									 
-									 %> D-<%=countD%> <%
-									 countD += 1;
-									 countE = 1;
-									 } else if (obj[26].toString().equals("5")) {
-										 for(Map.Entry<Integer,String>entry:treeMapLevTwo.entrySet()){
-												if(entry.getKey().toString().equalsIgnoreCase(obj[3].toString())){%>
-													<%=entry.getValue() %>
-											<%}}  
-									 
-									 %> E-<%=countE%> <%
-									 countE++;
-									 }
-									 %>
-								</td> --%>
+								<!-- L -->
 								<td class="text-center">
 									<%
 									    String levelLabel = "";
@@ -2100,8 +2051,9 @@ String labCode = (String) session.getAttribute("labcode");
 									    }
 									%>
 									<%=levelLabel%>
- 								</td>
+								</td>
 
+								<!-- Technical Milestone -->
 								<td class="<%if (obj[26].toString().equals("0")) { %>font-weight-bold <%}%> text-justify ">
 									<% if (obj[26].toString().equals("0")) { %> <%= (obj[9].toString())%> 
 									<%}else if (obj[26].toString().equals("1")) { %>&nbsp;&nbsp;<%= (obj[10].toString())%> 
@@ -2111,36 +2063,34 @@ String labCode = (String) session.getAttribute("labcode");
 									<%}else if (obj[26].toString().equals("5")) { %>&nbsp;&nbsp;<%= (obj[14].toString())%>
 									<%}%>
 								</td>
-								<td class="text-center" ><%= obj[7]!=null? sdf.format(sdf1.parse(obj[7].toString())) : " - " %></td>
+
+								<% if (!isDLRL) { %>
+								<!-- Start Date (full layout only) -->
+								<td class="text-center"><%= obj[7] != null ? sdf.format(sdf1.parse(obj[7].toString())) : " - " %></td>
+								<% } %>
+
+								<!-- Milestone Completion Date (PDC) -->
 								<td class="text-center">
 									<%
 									if (!LocalDate.parse(obj[8].toString()).isEqual(LocalDate.parse(obj[29].toString())) ) {%>
 									<span <%if(LocalDate.parse(obj[8].toString()).isBefore(LocalDate.parse(todayDate))) {%> class="bp-50"<%}else{ %>class="font-weight-bold"<%} %>><%=sdf.format(sdf1.parse(obj[8].toString()))%></span><br> 
 									<%}%> 
-								<span <% if (LocalDate.parse(obj[8].toString()).isEqual(LocalDate.parse(obj[29].toString()))&& LocalDate.parse(obj[29].toString()).isBefore(LocalDate.parse(todayDate))){%>class="bp-50"<%}else if(LocalDate.parse(obj[8].toString()).isEqual(LocalDate.parse(obj[29].toString()))) {%>class="font-weight-bold"<%} %>><%=sdf.format(sdf1.parse(obj[29].toString()))%></span>
+									<span <% if (LocalDate.parse(obj[8].toString()).isEqual(LocalDate.parse(obj[29].toString()))&& LocalDate.parse(obj[29].toString()).isBefore(LocalDate.parse(todayDate))){%>class="bp-50"<%}else if(LocalDate.parse(obj[8].toString()).isEqual(LocalDate.parse(obj[29].toString()))) {%>class="font-weight-bold"<%} %>><%=sdf.format(sdf1.parse(obj[29].toString()))%></span>
 								</td>
-								<% if (showNewPlan) { %>
+
 								<!-- Financial Outlay : As per Project Proposal / SoC -->
 								<td class="text-center"><%=shownProposed%></td>
+
+								<% if (!isDLRL && showResp) { %>
+								<!-- Responsibility (full layout only, not ADE) -->
+								<td><%=obj[24]%></td>
 								<% } %>
-																<%if(!session.getAttribute("labcode").toString().equalsIgnoreCase("ADE")) {%>
-								
-								<td><%=obj[24]%><%-- (<%=obj[25] %>) --%></td>
-								
-								<%} %>
-								<td class="text-center">
-									<%-- <%=obj[16]%>% --%>
-									<%=shownProgress %>%
-								</td>
-								
-								<% 
-									LocalDate StartDate = LocalDate.parse(obj[7].toString());
-									LocalDate EndDate = LocalDate.parse(obj[8].toString());
-									LocalDate OrgEndDate = LocalDate.parse(obj[29].toString());
-									int Progess = Integer.parseInt(obj[16].toString());
-									LocalDate CompletionDate =obj[18]!=null ? LocalDate.parse(obj[18].toString()) : null;
-									LocalDate Today = LocalDate.now();
-								%>
+
+								<!-- Percentage Completion / Progress -->
+								<td class="text-center"><%=shownProgress%>%</td>
+
+								<% if (!isDLRL) { %>
+								<!-- Status(DD) (full layout only) -->
 								<td class="text-center">
 									<%if(Progess==0){ %>
 										<span class="assigned"> AA </span>
@@ -2157,42 +2107,44 @@ String labCode = (String) session.getAttribute("labcode");
 									<%}else{ %>
 										<span class="assigned">AA</span>
 									<%} %>
-												
 								</td>
-								<% if (showNewPlan) { %>
+								<% } %>
+
 								<!-- Financial Outlay : Actual Progress as on Date -->
 								<td class="text-center"><%=shownActual%></td>
+
 								<!-- Future Action Plan -->
 								<td class="text-center"><%=shownExpectedDate%></td>
 								<td><%=shownPlan%></td>
+
 								<!-- Impact on Project PDC -->
 								<td class="text-center"><%=impactText%></td>
 								<td class="text-center"><%=delayText%></td>
-								<% } %>
-								<td>
-									<%-- <% if (obj[28] != null) { %> <%=(obj[28].toString())%> <% } %> --%>
-									<% if (shownRemarks != null) { %> <%=shownRemarks%> <% } %>
-								</td>
+
+								<% if (!isDLRL) { %>
+								<!-- Remarks + Info (full layout only) -->
+								<td><%=shownRemarks%></td>
 								<td class="text-center">
-						
-									<a data-toggle="modal" data-target="#exampleModal1" data-id="milestonemodal<%=obj[0]%>" class="milestonemodal" data-whatever="@mdo" class="bp-57"> 
-										<i class="fa fa-info-circle fa-lg bp-3"  aria-hidden="true"></i>
+									<a data-toggle="modal" data-target="#exampleModal1" data-id="milestonemodal<%=obj[0]%>" class="milestonemodal bp-57" data-whatever="@mdo">
+										<i class="fa fa-info-circle fa-lg bp-3" aria-hidden="true"></i>
 									</a>
-		
 								</td>
+								<% } %>
 							</tr>
-							<% count1++;
-							serialno++; }
-								} %>
-							<% } else { %>
+							<%
+									serialno++;
+									}
+								}
+							} else { %>
 								<tr>
-									<td colspan="<%=showNewPlan ? 17 : 10%>" class="text-center">Nil</td>
+									<td colspan="<%=totalCols%>" class="text-center">Nil</td>
 								</tr>
 							<% } %>
 						</tbody>
 					</table>
 					<% } %>
 				</div>
+
 			</div>
 			<!-- ---------------------------------------- Action Plan for Div ----------------------------------------------------- -->
 			
@@ -2611,17 +2563,12 @@ String labCode = (String) session.getAttribute("labcode");
 			<li data-target="#presentation-slides" data-slide-to="<%=slideCount++ %>" class="carousel-indicator" data-toggle="tooltip" data-placement="top" title="7 (a) Work carried out, Achievements, test result etc"><b>7(a)</b></li>
 			<li data-target="#presentation-slides" data-slide-to="<%=slideCount++ %>" class="carousel-indicator" data-toggle="tooltip" data-placement="top" title="7 (b) TRL table with TRL at sanction stage and current stage indicating overall PRI"><b>7(b)</b></li>
 			<li data-target="#presentation-slides" data-slide-to="<%=slideCount++ %>" class="carousel-indicator" data-toggle="tooltip" data-placement="top" title="7 (c) Risk Matrix/Management Plan/Status."><b>7 (c)</b></li>
-			<%if(!"DLRL".equalsIgnoreCase(labCode)){
-				int chapter7a=1 ; int chapter7b=1;
-				for (int z = 0; z < projectidlist.size(); z++) {%>
+			<%
+			int chapter7a=1 ; int chapter7b=1;
+			for (int z = 0; z < projectidlist.size(); z++) {%>
 			<li data-target="#presentation-slides" data-slide-to="<%=slideCount++ %>" class="carousel-indicator" data-toggle="tooltip" data-placement="top" title="8 (a<%if(projectidlist.size()>1) {%><%="."+chapter7a%><%} %>) Details of Procurement Plan (<%=ProjectDetail.get(z)[1]%>)"><b>8(a<%if(projectidlist.size()>1) {%><%="."+chapter7a++%><%} %>)</b></li>
 			<li data-target="#presentation-slides" data-slide-to="<%=slideCount++ %>" class="carousel-indicator" data-toggle="tooltip" data-placement="top" title="8 (b<%if(projectidlist.size()>1) {%><%="."+chapter7b%><%} %>) Procurement Status (<%=ProjectDetail.get(z)[1]%>)"><b>8(b<%if(projectidlist.size()>1) {%><%="."+chapter7b++%><%} %>)</b></li>
-			<%} }else{	
-				int chapter7a=1 ; int chapter7b=1;
-				for (int z = 0; z < projectidlist.size(); z++) {%>
-			<li data-target="#presentation-slides" data-slide-to="<%=slideCount++ %>" class="carousel-indicator" data-toggle="tooltip" data-placement="top" title="8 (a<%if(projectidlist.size()>1) {%><%="."+chapter7a%><%} %>) Details of Procurement Plan (<%=ProjectDetail.get(z)[1]%>)"><b>8(a<%if(projectidlist.size()>1) {%><%="."+chapter7a++%><%} %>)</b></li>
-			<li data-target="#presentation-slides" data-slide-to="<%=slideCount++ %>" class="carousel-indicator" data-toggle="tooltip" data-placement="top" title="8 (b<%if(projectidlist.size()>1) {%><%="."+chapter7b%><%} %>) Procurement Status (<%=ProjectDetail.get(z)[1]%>)"><b>8(b<%if(projectidlist.size()>1) {%><%="."+chapter7b++%><%} %>)</b></li>
-			<%} } %>
+			<%} %>
 				<%char ch6='a';for (int z = 0; z < projectidlist.size(); z++) {%>
 			<li data-target="#presentation-slides" data-slide-to="<%=slideCount++ %>" class="carousel-indicator" data-toggle="tooltip" data-placement="top" title="9. (<%=(char)(ch6) %>)  Overall Financial Status <%if(projectidlist.size()>1) {%>(<%=ProjectDetail.get(z)[1]%>) <%}%>"><b>9<%if(projectidlist.size()>1) {%>(<%=(char)(ch6++)%>)<%} %></b></li>
 			<%} %>

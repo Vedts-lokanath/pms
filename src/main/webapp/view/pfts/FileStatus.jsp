@@ -211,7 +211,7 @@ milestoneStatus.add(new Object[]{13, "Available for Integration"});
                                                <%--  <%if(!fileStatus[7].toString().equals("19")){ %> --%>
                                                     <td class="style6">
                                                      <%if(fileStatus[10]!=null && fileStatus[10].toString().equalsIgnoreCase("M")){ %>
-                                                     <button class="btn btn-sm"  data-toggle="tooltip" data-placement="top" title="Edit Demand" onclick="manualDemandEdit('<%=fileStatus[0]%>','<%=fileStatus[1]%>','<%=fileStatus[2]%>','<%=fileStatus[3]%>','<%=fileStatus[4]%>')">
+                                                     <button class="btn btn-sm"  data-toggle="tooltip" data-placement="top" title="Edit Demand" onclick="manualDemandEdit('<%=fileStatus[0]%>','<%=fileStatus[1]%>','<%=fileStatus[2]%>','<%=fileStatus[3]%>','<%=fileStatus[4] != null ? StringEscapeUtils.escapeHtml4(StringEscapeUtils.escapeEcmaScript(fileStatus[4].toString())) : ""%>','<%=fileStatus.length > 24 && fileStatus[24] != null ? StringEscapeUtils.escapeHtml4(StringEscapeUtils.escapeEcmaScript(fileStatus[24].toString())) : ""%>')">
                                                      <i class="fa fa-pencil-square-o" aria-hidden="true"></i></button>
                                                      <%}%>
                                                     </td>
@@ -586,15 +586,31 @@ milestoneStatus.add(new Object[]{13, "Available for Integration"});
 		             </div>
 		             <br>
 		             <div class="row">
-		                 <div class="col-md-3">
-		                      <label class="control-label">Item Name</label>
-		                   </div>
-		                    <div class="col-md-9 style40">
-			                    <input type="text" class="form-control style41"  name="itemname" id="itemname">		
-		                   </div>
-		             </div>
-		             
-		          <br>
+			                 <div class="col-md-3">
+			                      <label class="control-label">Item Name</label>
+			                   </div>
+			                    <div class="col-md-9 style40">
+				                    <input type="text" class="form-control style41"  name="itemname" id="itemname">	
+			                   </div>
+			             </div>
+			             <br>
+			             <div class="row">
+			                 <div class="col-md-3">
+			                      <label class="control-label">Type of Tender</label>
+			                   </div>
+			                    <div class="col-md-9">
+				                    <select class="form-control" name="tenderType" id="tenderType" required="required">
+									<option value="">Select Type of Tender</option>
+									<option value="Open Tender">Open Tender</option>
+									<option value="Limited Tender">Limited Tender</option>
+									<option value="Single Tender">Single Tender</option>
+									<option value="Nomination">Nomination</option>
+									<option value="GeM">GeM</option>
+									<option value="Multi-vendor">Multi-vendor</option>
+								</select>
+			                   </div>
+			             </div>
+		             <br>
 		        <div class="form-group" align="center" >
 					 <button type="submit" class="btn btn-primary btn-sm submit" id="editSubmit" value="SUBMIT" onclick ="return confirm('Are you sure to submit?')">SUBMIT </button>
 					 	<input type="hidden" name="${_csrf.parameterName}"	value="${_csrf.token}" /> 
@@ -606,8 +622,8 @@ milestoneStatus.add(new Object[]{13, "Available for Integration"});
 	 </div>
 </div>
 
-
-<%-- <div class="modal fade bd-example-modal-lg" id="milestoneModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<%-- 
+<div class="modal fade bd-example-modal-lg" id="milestoneModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content" style="width: 115%;margin-left: -9%">
       <div class="modal-header">
@@ -778,8 +794,8 @@ milestoneStatus.add(new Object[]{13, "Available for Integration"});
       </div>
     </div>
   </div>
-</div> --%>
-
+</div>
+ --%>
 
 <div class="modal fade bd-example-modal-lg" id="milestoneModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg" role="document">
@@ -883,7 +899,7 @@ function addManual() {
 }
 
 function fileClose() {
-	var confirmation=confirm('Are You Sure To InActive ?');
+	var confirmation=confirm('Are You Sure To Inactive ?');
 	if(confirmation){
    var form = document.getElementById("enviEditForm");
 	   
@@ -1161,17 +1177,17 @@ function manualOrderStatus(fileId,demandno){
 		        	   
 				   const date = new Date(resultData[i][7]);
 				   const orderDateFormat = date.toLocaleDateString('en-GB', {
-                   day: '2-digit',
-                   month: '2-digit',
-                   year: 'numeric',
-                   }).replace(/\//g, '-');
+                  day: '2-digit',
+                  month: '2-digit',
+                  year: 'numeric',
+                  }).replace(/\//g, '-');
 					   
 			      const date1 = new Date(resultData[i][8]);
 				  const dpDateFormat = date1.toLocaleDateString('en-GB', {
-                   day: '2-digit',
-                   month: '2-digit',
-                   year: 'numeric',
-                   }).replace(/\//g, '-');
+                  day: '2-digit',
+                  month: '2-digit',
+                  year: 'numeric',
+                  }).replace(/\//g, '-');
 					  
 		                // Assuming order is an object containing order details
 		                var orderHtml = '';
@@ -1319,7 +1335,7 @@ function ibasOrderStatus(fileId,demandno){
 </script>
 <script type="text/javascript">
 
-function manualDemandEdit(fileid,demandNo,demandDate,demandCost,itemName){
+function manualDemandEdit(fileid,demandNo,demandDate,demandCost,itemName,tenderType){
 	
 	$('#demanddate').daterangepicker({
 		"singleDatePicker" : true,
@@ -1345,6 +1361,7 @@ function manualDemandEdit(fileid,demandNo,demandDate,demandCost,itemName){
 	$('#demanddate').val(demandDateFormat);
 	$('#estimatedcost').val(demandCost);
 	$('#itemname').val(itemName);
+	$('#tenderType').val(tenderType);
 	$('#manualDemandEditModal').modal('show');
 	
 	
@@ -1498,7 +1515,6 @@ excel_file.addEventListener('change', (event) => {
     	    						if((dates+"").split("").includes("-")){
     	    						var dates1 =dates.split("-").reverse().join('-')
     	    						var date = new Date(dates1+"");
-    	    						formattedDate=sheet_data[row][cell];
     	    					  if (isNaN(date.getTime()) && row!=0) {
     	    								alert("Please give a proper date  for Demand  "+ sheet_data[row][1]);
     	        							excel_file.value = '';
@@ -1632,8 +1648,8 @@ function openMilestoneModal(pftsid,demandNo,item,demanddate){
 	        // Dynamically adjust the drop direction based on input position
 	        var $this = $(this);
 	        var pickerTop = $this.offset().top;
-	        var modalTop = $('#milestoneModal_'+pftsid).offset().top;
-	        var modalHeight = $('#milestoneModal_'+pftsid).outerHeight();
+	        var modalTop = $('#milestoneModal').offset().top;
+	        var modalHeight = $('#milestoneModal').outerHeight();
 	        // Check if the picker goes out of the modal
 	        if ((pickerTop - modalTop) > (modalHeight / 2)) {
 	            picker.drops = 'up'; // If in lower half, open upwards
@@ -1666,11 +1682,11 @@ function milestoneBody(pftsid,statusid,statusname,demanddate){
 
                  var rowHtml = 
                      '<div class="form-group col-md-1 style61" >' +
-                         '<input class="form-control custom-sn-style style62" type="text" value="' + statusid + '" >' +
+                         '<input class="form-control custom-sn-style" type="text" value="' + statusid + '" >' +
                          '<input type="hidden" name="statusId" value="' + statusid + '">'+
                      '</div>' +
                      '<div class="form-group col-md-6">' +
-                         '<input type="text" class="form-control custom-style style63" id="statusname_' + pftsid + '" name="statusName" value="' + statusname + '">' +
+                         '<input type="text" class="form-control custom-style" id="statusname_' + pftsid + '" name="statusName" value="' + statusname + '">' +
                      '</div>' ;
 		             if(statusid==1){
 	               	   rowHtml +=
@@ -1714,7 +1730,7 @@ function milestoneBody(pftsid,statusid,statusname,demanddate){
                          $('#milestonepkId').val(milestoneId);
           		
                              var rowHtml = 
-                                 '<div class="form-group col-md-1 style64>' +
+                                 '<div class="form-group col-md-1 style64">' +
                                      '<input class="form-control custom-sn-style style62" type="text" value="' + statusid + '" >' +
                                      '<input type="hidden" name="pftsMilestoneId" value="' + milestoneId + '">'+
                                      '<input type="hidden" name="statusId" value="' + statusid + '">'+
@@ -1736,7 +1752,7 @@ function milestoneBody(pftsid,statusid,statusname,demanddate){
                                     '</div>'+
                                       '<div class="form-group col-md-3">' +
                                        '<div class="input-group">' +  
-                                       '<input type="text" class="form-control " id="actualdate_' + pftsid + '" name="actualDate" value="' + formatDate(item[2]) + '" readonly>' +
+                                       '<input type="text" class="form-control" id="actualdate_' + pftsid + '" name="actualDate" value="' + formatDate(item[2]) + '" readonly>' +
                                            '<div class="input-group-append">' + 
                                            '<span class="input-group-text"><i class="fa fa-calendar" aria-hidden="true"></i></span>' +
                                          '</div>' +
@@ -2163,7 +2179,9 @@ function initializeDatePickers() {
 	  
 	 function getMinDateForIndex(index) {
 	    for (var i = index - 1; i >= 0; i--) {
-	        if (selectedDates[i]) return selectedDates[i]; // Return the first valid previous date
+	        if (selectedDates[i]) {
+	            return selectedDates[i]; // Return the first valid previous date
+	        }
 	    }
 	    return false; // No restrictions if no previous dates found
 	}

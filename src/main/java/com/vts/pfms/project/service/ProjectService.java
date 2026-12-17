@@ -159,7 +159,7 @@ public interface ProjectService {
 	public int ProjectApproveAd(String InitiationId, String Remark, String UserId, String EmpId,String ProjectCode,String Status,String LabCode) throws Exception;
 	public List<Object[]> ApprovalStutusList(String InitiationId) throws Exception;
 	public long ProjectDataSubmit(PfmsProjectDataDto dto) throws Exception;
-	public List<Object[]> ProjectStageDetailsList() throws Exception;
+	public List<Object[]> ProjectStageDetailsList(boolean isCurrentStage) throws Exception;
 	public Object[] ProjectDataDetails(String projectid) throws Exception;
 	public long ProjectDataEditSubmit(PfmsProjectDataDto dto) throws Exception;
 	public Object[] ProjectDataSpecsFileData(String projectdataid) throws Exception;

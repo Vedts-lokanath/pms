@@ -29,6 +29,7 @@ public class PfmsProjectData {
 	private String PEARLImgName;
 	private Double procLimit;
 	private int CurrentStageId;
+	private int CurrentProjectStage;	
 	private long RevisionNo;
 	private Date LastPmrcDate;
 	private Date LastEBDate;

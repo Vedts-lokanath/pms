@@ -26,24 +26,20 @@
 		<table class="eh-table">
 			<thead>
 				<tr>
-					<th rowspan="3">Minor Head</th>
-					<th rowspan="2">Major Head 4076 &#8211; Capital<br>Sub Major Head &#8211; 05</th>
-					<th>Sanctioned</th>
-					<th>Expenditure</th>
-					<th>Commitment</th>
-					<th>In-Pipeline</th>
-					<th>Balance</th>
+					<th rowspan="2">Minor Head</th>
+					<th rowspan="2">Major Head 4076 &#8211; Capital<br>Sub Major Head &#8211; 05 / Heads of Expenditure</th>
+					<th colspan="2">Sanctioned</th>
+					<th colspan="2">Expenditure</th>
+					<th colspan="2">Commitment</th>
+					<th colspan="2">In-Pipeline</th>
+					<th colspan="2">Balance</th>
 				</tr>
 				<tr>
-					<th colspan="5">(&#8377; in Cr)</th>
-				</tr>
-				<tr>
-					<th>Heads of Expenditure</th>
-					<th>Total (FE)</th>
-					<th>Total (FE)</th>
-					<th>Total (FE)</th>
-					<th>Total (FE)</th>
-					<th>Total (FE)</th>
+					<th>RE</th><th>FE</th>
+					<th>RE</th><th>FE</th>
+					<th>RE</th><th>FE</th>
+					<th>RE</th><th>FE</th>
+					<th>RE</th><th>FE</th>
 				</tr>
 			</thead>
 			<tbody></tbody>
@@ -59,7 +55,13 @@
 	var input  = box.querySelector('.eh-file');
 	var button = box.querySelector('.eh-upload');
 	var errors = box.querySelector('.eh-errors');
-	var FIELDS = ['sanctioned', 'expenditure', 'commitment', 'inPipeline', 'balance'];
+	var FIELDS = [
+		'sanctionedRe','sanctionedFe',
+		'expenditureRe','expenditureFe',
+		'commitmentRe','commitmentFe',
+		'inPipelineRe','inPipelineFe',
+		'balanceRe','balanceFe'
+	];
 	var uploaded = false;
 
 	function addCell(tr, text, className) {
@@ -72,7 +74,7 @@
 
 	function draw(rows) {
 		body.textContent = '';
-		var totals = [0, 0, 0, 0, 0];   // added in paise to avoid decimal errors
+		var totals = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];   // added in paise to avoid decimal errors
 		var minorCell = null, lastMinor = null;
 
 		rows.forEach(function (row) {
@@ -115,6 +117,29 @@
 		});
 		errors.appendChild(ul);
 		errors.style.display = 'block';
+
+		if (typeof Swal !== 'undefined') {
+			var detailHtml = '';
+			if (list && list.length > 0) {
+				detailHtml = '<div style="text-align:left;max-height:300px;overflow-y:auto;"><ul>'
+					+ list.map(function (item) {
+						return '<li style="margin:4px 0;">' + escapeHtml(String(item)) + '</li>';
+					}).join('')
+					+ '</ul></div>';
+			}
+			Swal.fire({
+				icon: 'error',
+				title: message || 'Excel upload failed',
+				html: detailHtml || 'Please correct the Excel file and upload it again.',
+				confirmButtonText: 'OK'
+			});
+		}
+	}
+
+	function escapeHtml(value) {
+		var div = document.createElement('div');
+		div.textContent = value;
+		return div.innerHTML;
 	}
 
 	function load() {
@@ -133,28 +158,50 @@
 		var file = input.files[0];
 		if (!file) { showErrors('Please choose an Excel file'); return; }
 		if (!/\.xlsx$/i.test(file.name)) { showErrors('Only .xlsx files are accepted'); return; }
-		if (uploaded && !confirm('This will replace the data uploaded earlier. Continue?')) return;
 
-		var data = new FormData();
-		data.append('projectId', projectId);
-		data.append('file', file);
-		var headers = {};
-		headers['${_csrf.headerName}'] = '${_csrf.token}';
+		function startUpload() {
+			var data = new FormData();
+			data.append('projectId', projectId);
+			data.append('file', file);
+			var headers = {};
+			headers['${_csrf.headerName}'] = '${_csrf.token}';
 
-		button.disabled = true;
-		fetch('ExpenditureHeadUpload.htm', { method: 'POST', headers: headers, body: data })
-			.then(function (r) { return r.json(); })
-			.then(function (res) {
-				if (res.success) {
-					input.value = '';
-					alert(res.message);
-					load();
-				} else {
-					showErrors(res.message || 'Upload failed', res.errors);
-				}
-			})
-			.catch(function () { showErrors('Error while uploading'); })
-			.finally(function () { button.disabled = false; });
+			button.disabled = true;
+			fetch('ExpenditureHeadUpload.htm', { method: 'POST', headers: headers, body: data })
+				.then(function (r) { return r.json(); })
+				.then(function (res) {
+					if (res.success) {
+						input.value = '';
+						if (typeof Swal !== 'undefined') {
+							Swal.fire({ icon: 'success', title: 'Excel uploaded successfully', text: res.message || '', confirmButtonText: 'OK' });
+						} else {
+							alert(res.message || 'Excel uploaded successfully');
+						}
+						load();
+					} else {
+						showErrors(res.message || 'Excel upload failed', res.errors);
+					}
+				})
+				.catch(function () { showErrors('Error while uploading', ['The server could not process the Excel file.']); })
+				.finally(function () { button.disabled = false; });
+		}
+
+		if (uploaded && typeof Swal !== 'undefined') {
+			Swal.fire({
+				title: 'Replace existing Excel data?',
+				text: 'This will replace the DLRL financial data uploaded earlier.',
+				icon: 'warning',
+				showCancelButton: true,
+				confirmButtonText: 'Yes, replace',
+				cancelButtonText: 'Cancel'
+			}).then(function (result) {
+				if (result.isConfirmed) startUpload();
+			});
+		} else if (uploaded) {
+			if (confirm('This will replace the data uploaded earlier. Continue?')) startUpload();
+		} else {
+			startUpload();
+		}
 	});
 
 	load();

@@ -224,6 +224,10 @@ List<List<ProjectEconomicImpact>> econmicImpactDetails = (List<List<ProjectEcono
 		</div>
 </details>
    					
+<style>
+	.economic-impact-table { border-collapse: collapse !important; }
+	.economic-impact-table th, .economic-impact-table td { border: 1px solid black !important; padding: 6px 8px !important; }
+</style>
 <details>
 
     <summary role="button" tabindex="0">
@@ -255,13 +259,19 @@ List<List<ProjectEconomicImpact>> econmicImpactDetails = (List<List<ProjectEcono
             %>
 
 
-            <table class="subtables table-subtables economic-impact-table">
+            <table class="subtables table-subtables economic-impact-table" style="width: 100%; table-layout: fixed;">
+
+                <colgroup>
+                    <col style="width: 7%;">
+                    <col style="width: 38%;">
+                    <col style="width: 55%;">
+                </colgroup>
 
                 <thead>
                     <tr>
-                        <th class="economic-sno">Sl. No.</th>
-                        <th class="economic-heading">Economic Impact</th>
-                        <th class="economic-details">Details</th>
+                        <th class="economic-sno" style="width: 7% !important; text-align: center;">Sl. No.</th>
+                        <th class="economic-heading" style="width: 38% !important; text-align: center;">Economic Impact</th>
+                        <th class="economic-details" style="width: 55% !important; text-align: center;">Details</th>
                     </tr>
                 </thead>
 
@@ -269,16 +279,16 @@ List<List<ProjectEconomicImpact>> econmicImpactDetails = (List<List<ProjectEcono
 
                     <!-- A -->
                     <tr>
-                        <td class="text-center">a)</td>
+                        <td class="text-center" style="vertical-align: top; text-align: center;">a)</td>
 
-                        <td class="economic-title">
+                        <td class="economic-title" style="vertical-align: top; text-align: left;">
                             Percentage Indigenous Content,
                             Dependent Foreign Countries,
                             Items Imported and
                             Indigenization Efforts
                         </td>
 
-                        <td class="economic-value">
+                        <td class="economic-value" style="vertical-align: top; text-align: left;">
                             <%= obj.getIndigenousContentAndIndigenization() != null
                                     && !obj.getIndigenousContentAndIndigenization().trim().isEmpty()
                                     ? obj.getIndigenousContentAndIndigenization()
@@ -289,9 +299,9 @@ List<List<ProjectEconomicImpact>> econmicImpactDetails = (List<List<ProjectEcono
 
                     <!-- B -->
                     <tr>
-                        <td class="text-center">b)</td>
+                        <td class="text-center" style="vertical-align: top; text-align: center;">b)</td>
 
-                        <td class="economic-title">
+                        <td class="economic-title" style="vertical-align: top; text-align: left;">
                             International Collaborations Executed
                             <br>
                             <span class="economic-note">
@@ -299,7 +309,7 @@ List<List<ProjectEconomicImpact>> econmicImpactDetails = (List<List<ProjectEcono
                             </span>
                         </td>
 
-                        <td class="economic-value">
+                        <td class="economic-value" style="vertical-align: top; text-align: left;">
                             <%= obj.getInternationalCollaborationsExecuted() != null
                                     && !obj.getInternationalCollaborationsExecuted().trim().isEmpty()
                                     ? obj.getInternationalCollaborationsExecuted()
@@ -310,9 +320,9 @@ List<List<ProjectEconomicImpact>> econmicImpactDetails = (List<List<ProjectEcono
 
                     <!-- C -->
                     <tr>
-                        <td class="text-center">c)</td>
+                        <td class="text-center" style="vertical-align: top; text-align: center;">c)</td>
 
-                        <td class="economic-title">
+                        <td class="economic-title" style="vertical-align: top; text-align: left;">
                             Intellectual Property Rights Generated
                             <br>
                             <span class="economic-note">
@@ -320,7 +330,7 @@ List<List<ProjectEconomicImpact>> econmicImpactDetails = (List<List<ProjectEcono
                             </span>
                         </td>
 
-                        <td class="economic-value">
+                        <td class="economic-value" style="vertical-align: top; text-align: left;">
                             <%= obj.getIntellectualPropertyRights() != null
                                     && !obj.getIntellectualPropertyRights().trim().isEmpty()
                                     ? obj.getIntellectualPropertyRights()
@@ -331,13 +341,13 @@ List<List<ProjectEconomicImpact>> econmicImpactDetails = (List<List<ProjectEcono
 
                     <!-- D -->
                     <tr>
-                        <td class="text-center">d)</td>
+                        <td class="text-center" style="vertical-align: top; text-align: center;">d)</td>
 
-                        <td class="economic-title">
+                        <td class="economic-title" style="vertical-align: top; text-align: left;">
                             Export Potential, if any
                         </td>
 
-                        <td class="economic-value">
+                        <td class="economic-value" style="vertical-align: top; text-align: left;">
                             <%= obj.getExportPotential() != null
                                     && !obj.getExportPotential().trim().isEmpty()
                                     ? obj.getExportPotential()
@@ -348,13 +358,13 @@ List<List<ProjectEconomicImpact>> econmicImpactDetails = (List<List<ProjectEcono
 
                     <!-- E -->
                     <tr>
-                        <td class="text-center">e)</td>
+                        <td class="text-center" style="vertical-align: top; text-align: center;">e)</td>
 
-                        <td class="economic-title">
+                        <td class="economic-title" style="vertical-align: top; text-align: left;">
                             Infrastructure created, if any
                         </td>
 
-                        <td class="economic-value">
+                        <td class="economic-value" style="vertical-align: top; text-align: left;">
                             <%= obj.getInfrastructureCreated() != null
                                     && !obj.getInfrastructureCreated().trim().isEmpty()
                                     ? obj.getInfrastructureCreated()

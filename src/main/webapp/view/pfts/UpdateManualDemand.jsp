@@ -19,7 +19,7 @@
 <spring:url value="/resources/css/pfts/UpdateManualDemand.css" var="fromExternalCSS" />     
 <link href="${fromExternalCSS}" rel="stylesheet" />
 <title>Update Manual Demand</title>
-
+ 
 </head>
 <body>
   <%
@@ -36,6 +36,7 @@
   int tempcount=0;
   String labCode = (String) session.getAttribute("labcode");
   labCode = "DLRL";
+  String tenderType = fileView.length > 12 && fileView[12] != null ? fileView[12].toString() : "";
   SimpleDateFormat sdf = new SimpleDateFormat("dd-MM-yyyy");
  %>
 <% 
@@ -54,8 +55,8 @@
         </div> 
     </div>
 <% } %>
-
-
+ 
+ 
 <div class="container-fluid">
 	<div class="card shadow-nohover style1">		
 		<div class="row card-header">
@@ -130,6 +131,16 @@
 										<button formaction="updateManualDemandRemarksEdit.htm" class="btn btn-primary btn-sm edit"  value="SUBMIT" onclick ="return confirm('Are you sure to submit?')"><i class="fa fa-edit" ></i> </button>
 									</div>
 							</div>
+					 </div>
+					 <div class="row mt-2">
+						   <div class="col-md-3">
+								<label> Type of Tender : </label>
+						   </div>
+						   <div class="col-md-9 style2">
+								<input type="text" class="form-control style3" name="tenderType" id="tenderType"
+									value="<%=StringEscapeUtils.escapeHtml4(tenderType)%>"
+									required="required" placeholder="Enter Type of Tender">
+						   </div>
 					 </div>
 					 <br>
 					  <div class="form-group" align="center" id="btnSubmit1">
@@ -211,6 +222,7 @@
 					 	   <input type="hidden" id="fileStatusId" name="procstatus" value="">
 					 	   <input type="hidden" id="fileEventDate" name="eventDate" value="">
 					 	   <input type="hidden" id="fileRemarks" name="procRemarks" value="">
+					 	   <input type="hidden" id="fileTenderType" name="tenderType" value="">
 					 	   <input type="hidden" name="flag" value="order">
 					       <a class="btn btn-info btn-sm  shadow-nohover back" href="ProcurementStatus.htm?projectid=<%=projectid%>">Back</a>
 					       <%if(OrderLists != null && !OrderLists.isEmpty()){ %>
@@ -312,14 +324,14 @@
 	<div class="modal fade" id="orderDetailsModal" tabindex="-1" role="dialog">
     <div class="modal-dialog large-order-modal modal-dialog-censtered" role="document">
         <div class="modal-content">
-
+ 
             <div class="modal-header bg-primary text-light">
                 <h5 class="modal-title">Order Details</h5>
                 <button type="button" class="close text-light" data-dismiss="modal">
                     <span>&times;</span>
                 </button>
             </div>
-
+ 
             <div class="modal-body">
                 <!-- Put your order details here -->
                <table class="table table-bordered table-hover table-striped table-condensed " id="myTable" > 
@@ -351,19 +363,19 @@
                 	</tbody>                
                 </table>
             </div>
-
+ 
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary"
                         data-dismiss="modal">
                     Close
                 </button>
             </div>
-
+ 
         </div>
     </div>
 </div>
 </div>
-
+ 
 	<!-- <div class="modal fade my-modal" id="exampleModalCenter" tabindex="-1"
 		role="dialog" aria-labelledby="exampleModalCenter"
 		aria-hidden="true">
@@ -438,7 +450,7 @@
 			</div>
 		</div>
 	</div> -->
-
+ 
 <script type="text/javascript">
 	$('#datepicker1').daterangepicker({
 		"singleDatePicker" : true,
@@ -497,7 +509,7 @@ $(document).ready(function() {
 	    })();
 	<% } %>
 });
-
+ 
 	
 function modalOpen() {
 	var status=$('#procstatus').val();
@@ -522,10 +534,10 @@ function modalOpen() {
 	}
 	
 }
-
+ 
 var elements=document.getElementById("divHidden").innerHTML;
 console.log(elements);
-
+ 
 function copyDiv(){
 	
 	/*  $(".divHidden").append(elements); */
@@ -553,9 +565,9 @@ function copyDiv(){
 			format : 'DD-MM-YYYY'
 		}
 	});
-
+ 
 }
-
+ 
 function RemoveDiv(btn) {
     var appendedDivs = document.querySelectorAll('.divHidden .appendedDiv');
     if (appendedDivs.length > 0) {
@@ -569,6 +581,19 @@ function RemoveDiv(btn) {
 $(document).ready(function() {
 modalOpen()
 });
+ 
+// Copy the latest values into the order form just before it is submitted
+$('#fileStatusId').closest('form').on('submit', function(e) {
+    if ($('#tenderType').val().trim() === '') {
+        e.preventDefault();
+        alert('Please enter Type of Tender');
+        return;
+    }
+    $('#fileTenderType').val($('#tenderType').val());
+    $('#fileEventDate').val($('#datepicker1').val());
+    $('#fileRemarks').val($('#procRemarks').val());
+});
 </script>
 </body>
 </html>
+ 

@@ -1187,13 +1187,41 @@ public class CommitteeDaoImpl  implements CommitteeDao {
 	}
 	
 	
-	
 	@Override
-	public Object[] projectdetails(String projectid) throws Exception
-	{		
-		Query query=manager.createNativeQuery(PROJECTDETAILS);
-		query.setParameter("projectid",Long.parseLong(projectid));
-		return (Object[]) query.getResultList().get(0);
+	public Object[] projectdetails(String projectid) throws Exception {
+
+	    // 1. Validate null or empty project ID
+	    if (projectid == null || projectid.trim().isEmpty()) {
+	        throw new IllegalArgumentException("Project ID cannot be null or empty");
+	    }
+
+	    Long projectId;
+
+	    // 2. Validate numeric project ID
+	    try {
+	        projectId = Long.parseLong(projectid.trim());
+
+	        if (projectId <= 0) {
+	            throw new IllegalArgumentException("Project ID must be greater than zero");
+	        }
+
+	    } catch (NumberFormatException e) {
+	        throw new IllegalArgumentException("Invalid Project ID: " + projectid);
+	    }
+
+	    // 3. Execute query
+	    Query query = manager.createNativeQuery(PROJECTDETAILS);
+	    query.setParameter("projectid", projectId);
+
+	    List<?> resultList = query.getResultList();
+
+	    // 4. Handle empty result
+	    if (resultList == null || resultList.isEmpty()) {
+	        return null;
+	    }
+
+	    // 5. Return first record
+	    return (Object[]) resultList.get(0);
 	}
 	
 	@Override
@@ -2750,7 +2778,15 @@ public class CommitteeDaoImpl  implements CommitteeDao {
 		return ActionPlanThreeMonths;
 	}
 	
-	private static final String PROJECTDATADETAILS="SELECT ppd.projectdataid,ppd.projectid,ppd.filespath,ppd.systemconfigimgname,ppd.SystemSpecsFileName,ppd.ProductTreeImgName,ppd.PEARLImgName,ppd.CurrentStageId,ppd.RevisionNo,pps.projectstagecode,pps.projectstage,pps.stagecolor,pm.project_code,ppd.proclimit/100000  FROM pfms_project_data ppd, pfms_project_stage pps,project_master pm WHERE ppd.projectid=pm.project_id AND ppd.CurrentStageId=pps.projectstageid AND ppd.projectid=:projectid";
+	private static final String PROJECTDATADETAILS="""
+			SELECT ppd.projectdataid,ppd.projectid,ppd.filespath,ppd.systemconfigimgname,ppd.SystemSpecsFileName,ppd.ProductTreeImgName,ppd.PEARLImgName,ppd.CurrentStageId,
+			ppd.RevisionNo,pps.projectstagecode,pps.projectstage,pps.stagecolor,pm.project_code,ppd.proclimit/100000, ppd.CurrentProjectStage , ps.projectstagecode, ps.projectstage, ps.stagecolor
+			FROM pfms_project_data ppd
+			LEFT JOIN pfms_project_stage pps ON ppd.CurrentStageId=pps.projectstageid 
+			LEFT JOIN project_master pm ON ppd.projectid=pm.project_id 
+			LEFT JOIN pfms_project_stage ps ON ps.projectstageid = ppd.CurrentProjectStage
+			WHERE ppd.projectid=:projectid
+			""";
 	@Override
 	public Object[] ProjectDataDetails(String projectid) throws Exception 
 	{

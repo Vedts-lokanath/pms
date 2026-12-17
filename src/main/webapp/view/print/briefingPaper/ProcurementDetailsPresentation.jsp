@@ -622,10 +622,10 @@ for (int z = 0; z < projectidlist.size(); z++){  %>
 								<td class="text-center"><%=sn++ %></td>
 								<td class="text-left"><%=obj[3] != null ? obj[3].toString() : " - " %></td>
 								<td class="text-right"><%=obj[2] != null ? obj[2].toString() : " - " %></td>
-								<td class="text-center">-</td>
+								<td class="text-center"><%=obj[12] != null ? obj[12].toString() : " - " %></td>
 								<td class="text-center"><%=obj[1] != null ? sdf.format(sdf1.parse(obj[1].toString())) : " - " %></td>
 								<td class="text-center"><%=obj[4] != null ? sdf.format(sdf1.parse(obj[4].toString())) : " - " %></td>
-								<td class="text-center"><%=obj[1] != null ? sdf.format(sdf1.parse(obj[1].toString())) : " - " %></td>
+								<td class="text-center"><%=obj[13] != null ? sdf.format(sdf1.parse(obj[13].toString())) : " - " %></td>
 								<td class="text-center"><%=obj[5] != null ? sdf.format(sdf1.parse(obj[5].toString())) : " - " %></td>
 								<td class="text-center"><%=obj[6] != null ? sdf.format(sdf1.parse(obj[6].toString())) : " - " %></td>
 								<td class="text-center"><%=obj[7] != null ? sdf.format(sdf1.parse(obj[7].toString())) : " - " %></td>
@@ -831,6 +831,7 @@ for (int z = 0; z < projectidlist.size(); z++){  %>
 					<br>
 					
 					<%if("DLRL".equalsIgnoreCase(labCode)){ %>
+					
 								<%-- TEMP DEBUG: delete this line once the table shows --%>
 								<!-- Heads of Expenditure : Excel upload and table -->
 								<jsp:include page="../ExpenditureHeadTableOnly.jsp">

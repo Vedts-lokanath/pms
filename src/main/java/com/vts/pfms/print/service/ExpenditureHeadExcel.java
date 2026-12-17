@@ -50,15 +50,21 @@ public final class ExpenditureHeadExcel {
 
 	private static final String MAJOR_HEAD = "Major Head 4076 – Capital\nSub Major Head – 05";
 	private static final String UNIT = "(₹ in Cr)";
-	private static final String[] AMOUNT_COLUMNS = { "Sanctioned", "Expenditure", "Commitment", "In-Pipeline", "Balance" };
+	private static final String[] AMOUNT_COLUMNS = {
+		"Sanctioned (RE)", "Sanctioned (FE)",
+		"Expenditure (RE)", "Expenditure (FE)",
+		"Commitment (RE)", "Commitment (FE)",
+		"In-Pipeline (RE)", "In-Pipeline (FE)",
+		"Balance (RE)", "Balance (FE)"
+	};
 	private static final BigDecimal MAX_AMOUNT = new BigDecimal("9999999999999.99");
 
 	// zero based positions in the sheet
-	private static final int FIRST_DATA_ROW = 3;                              // Excel row 4
-	private static final int TOTAL_ROW = FIRST_DATA_ROW + HEADS.length;       // Excel row 15
-	private static final int WORKS_ROW = TOTAL_ROW - 1;                       // Excel row 14
-	private static final int FIRST_AMOUNT_COL = 2;                            // column C
-	private static final int LAST_COL = 6;                                    // column G
+	private static final int FIRST_DATA_ROW = 3;
+	private static final int TOTAL_ROW = FIRST_DATA_ROW + HEADS.length;
+	private static final int WORKS_ROW = TOTAL_ROW - 1;
+	private static final int FIRST_AMOUNT_COL = 2;
+	private static final int LAST_COL = FIRST_AMOUNT_COL + AMOUNT_COLUMNS.length - 1;
 
 	private ExpenditureHeadExcel() { }
 
@@ -98,7 +104,7 @@ public final class ExpenditureHeadExcel {
 			set(sheet, 2, 1, "Heads of Expenditure");
 			for (int i = 0; i < AMOUNT_COLUMNS.length; i++) {
 				set(sheet, 0, FIRST_AMOUNT_COL + i, AMOUNT_COLUMNS[i]);
-				set(sheet, 2, FIRST_AMOUNT_COL + i, "Total (FE)");
+				set(sheet, 2, FIRST_AMOUNT_COL + i, i % 2 == 0 ? "RE" : "FE");
 			}
 			set(sheet, FIRST_DATA_ROW, 0, MINOR_HEAD_052);
 			set(sheet, WORKS_ROW, 0, MINOR_HEAD_111);
@@ -108,7 +114,9 @@ public final class ExpenditureHeadExcel {
 				int r = FIRST_DATA_ROW + i;
 				int n = r + 1;
 				set(sheet, r, 1, HEADS[i]);
-				sheet.getRow(r).getCell(LAST_COL).setCellFormula("C" + n + "-D" + n + "-E" + n + "-F" + n);
+				// RE balance = C-E-G-I (K); FE balance = D-F-H-J (L)
+				sheet.getRow(r).getCell(FIRST_AMOUNT_COL + 8).setCellFormula("C" + n + "-E" + n + "-G" + n + "-I" + n);
+				sheet.getRow(r).getCell(FIRST_AMOUNT_COL + 9).setCellFormula("D" + n + "-F" + n + "-H" + n + "-J" + n);
 			}
 			for (int c = FIRST_AMOUNT_COL; c <= LAST_COL; c++) {
 				String col = CellReference.convertNumToColString(c);
@@ -182,7 +190,7 @@ public final class ExpenditureHeadExcel {
 		expect(sheet, 2, 1, "Heads of Expenditure", errors);
 		for (int i = 0; i < AMOUNT_COLUMNS.length; i++) {
 			expect(sheet, 0, FIRST_AMOUNT_COL + i, AMOUNT_COLUMNS[i], errors);
-			expect(sheet, 2, FIRST_AMOUNT_COL + i, "Total (FE)", errors);
+			expect(sheet, 2, FIRST_AMOUNT_COL + i, i % 2 == 0 ? "RE" : "FE", errors);
 		}
 		for (int i = 0; i < HEADS.length; i++) {
 			expect(sheet, FIRST_DATA_ROW + i, 1, HEADS[i], errors);
@@ -223,8 +231,8 @@ public final class ExpenditureHeadExcel {
 			BigDecimal[] v = new BigDecimal[AMOUNT_COLUMNS.length];
 			boolean complete = true;
 			for (int k = 0; k < v.length; k++) {
-				boolean isBalance = k == v.length - 1;
-				v[k] = amount(sheet, evaluator, r, FIRST_AMOUNT_COL + k, isBalance, result.errors);
+				boolean balanceAllowed = k >= 8;
+				v[k] = amount(sheet, evaluator, r, FIRST_AMOUNT_COL + k, balanceAllowed, result.errors);
 				if (v[k] == null) {
 					complete = false;
 				} else {
@@ -235,32 +243,52 @@ public final class ExpenditureHeadExcel {
 				continue;
 			}
 
-			BigDecimal expected = v[0].subtract(v[1]).subtract(v[2]).subtract(v[3]);
-			if (v[4].compareTo(expected) != 0) {
-				result.errors.add("Cell G" + (r + 1) + ": Balance must be " + expected.toPlainString()
-						+ " (Sanctioned - Expenditure - Commitment - In-Pipeline), found " + v[4].toPlainString());
+			BigDecimal expectedRe = v[0].subtract(v[2]).subtract(v[4]).subtract(v[6]);
+			if (v[8].compareTo(expectedRe) != 0) {
+				result.errors.add("Cell " + address(r, FIRST_AMOUNT_COL + 8) + ": RE Balance must be "
+						+ expectedRe.toPlainString() + " (RE Sanctioned - RE Expenditure - RE Commitment - RE In-Pipeline), found "
+						+ v[8].toPlainString());
+			}
+
+			BigDecimal expectedFe = v[1].subtract(v[3]).subtract(v[5]).subtract(v[7]);
+			if (v[9].compareTo(expectedFe) != 0) {
+				result.errors.add("Cell " + address(r, FIRST_AMOUNT_COL + 9) + ": FE Balance must be "
+						+ expectedFe.toPlainString() + " (FE Sanctioned - FE Expenditure - FE Commitment - FE In-Pipeline), found "
+						+ v[9].toPlainString());
 			}
 
 			ProjectExpenditureHead row = new ProjectExpenditureHead();
 			row.setMinorHead(i < HEADS.length - 1 ? minorHead052 : MINOR_HEAD_111);
 			row.setHeadName(HEADS[i]);
 			row.setRowOrder(i + 1);
-			row.setSanctioned(v[0]);
-			row.setExpenditure(v[1]);
-			row.setCommitment(v[2]);
-			row.setInPipeline(v[3]);
-			row.setBalance(v[4]);
+			row.setSanctionedRe(v[0]);
+			row.setSanctionedFe(v[1]);
+			row.setExpenditureRe(v[2]);
+			row.setExpenditureFe(v[3]);
+			row.setCommitmentRe(v[4]);
+			row.setCommitmentFe(v[5]);
+			row.setInPipelineRe(v[6]);
+			row.setInPipelineFe(v[7]);
+			row.setBalanceRe(v[8]);
+			row.setBalanceFe(v[9]);
+			// keep legacy FE columns populated for backward compatibility with older queries
+			row.setSanctioned(v[1]);
+			row.setExpenditure(v[3]);
+			row.setCommitment(v[5]);
+			row.setInPipeline(v[7]);
+			row.setBalance(v[9]);
 			result.rows.add(row);
 		}
 
 		if (!result.errors.isEmpty()) {
-			return;                              // totals are meaningful only when every row is correct
+			return;
 		}
 		for (int k = 0; k < sums.length; k++) {
 			BigDecimal total = amount(sheet, evaluator, TOTAL_ROW, FIRST_AMOUNT_COL + k, true, result.errors);
 			if (total != null && total.compareTo(sums[k]) != 0) {
-				result.errors.add("Cell " + address(TOTAL_ROW, FIRST_AMOUNT_COL + k) + ": TOTAL of " + AMOUNT_COLUMNS[k]
-						+ " must be " + sums[k].toPlainString() + ", found " + total.toPlainString());
+				result.errors.add("Cell " + address(TOTAL_ROW, FIRST_AMOUNT_COL + k) + ": TOTAL of "
+						+ AMOUNT_COLUMNS[k] + " must be " + sums[k].toPlainString() + ", found "
+						+ total.toPlainString());
 			}
 		}
 	}

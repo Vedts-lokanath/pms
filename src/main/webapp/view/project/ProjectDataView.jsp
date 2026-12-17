@@ -38,6 +38,19 @@ String configimgb64=(String)request.getAttribute("configimgb64");
 String producttree=  (String)request.getAttribute("producttree"); 
 String pearlimg=  (String)request.getAttribute("pearlimg"); 
 
+List<Object[]> projectStages=(List<Object[]>)request.getAttribute("projectStages");
+
+/* Development stage order: a project cannot move back to an earlier stage */
+List<String> stageOrder=Arrays.asList("DES","RES","TAE","RFC");
+// [14] CurrentProjectStage (id), [15] its projectstagecode
+String currentDevStageId="";
+int currentIndex=-1; // -1 = nothing saved yet, so all stages are open
+if(projectdatadetails!=null && projectdatadetails[14]!=null){
+	currentDevStageId=projectdatadetails[14].toString();
+	if(projectdatadetails[15]!=null){
+		currentIndex=stageOrder.indexOf(projectdatadetails[15].toString());
+	}
+}
 
 %>
 <% 
@@ -110,7 +123,7 @@ String pearlimg=  (String)request.getAttribute("pearlimg");
 									    	<td>
 									    		<label><b>1. System Configuration </b>  </label> 
 									    		<%if(projectdatadetails[3]!=null){ %>
-									    		<button  type="submit" class="btn btn-sm style6" name="filename" value="sysconfig" formaction="ProjectDataSystemSpecsFileDownload.htm" formtarget="_blank" ><i class="fa fa-download fa-lg" ></i></button>
+									    		<button  type="submit" class="btn btn-sm style6" name="filename" value="sysconfig" formnovalidate formaction="ProjectDataSystemSpecsFileDownload.htm" formtarget="_blank" ><i class="fa fa-download fa-lg" ></i></button>
 									    		<button type="button" class="btn btn-sm ml-2"  onclick="showModal('sysconfig',<%=projectdatadetails[0]%>)"><img src="view/images/preview3.png"></button>
 									    		</label>
 									    		<%} %>
@@ -121,7 +134,7 @@ String pearlimg=  (String)request.getAttribute("pearlimg");
 									    	<td>
 									    		<label ><b>2. Product Tree</b>  </label>
 									    		<%if(projectdatadetails[5]!=null){ %>
-									    		<button  type="submit" class="btn btn-sm style6" name="filename" value="protree"  formaction="ProjectDataSystemSpecsFileDownload.htm" formtarget="_blank" ><i class="fa fa-download fa-lg" ></i></button></label>
+									    		<button  type="submit" class="btn btn-sm style6" name="filename" value="protree"  formnovalidate formaction="ProjectDataSystemSpecsFileDownload.htm" formtarget="_blank" ><i class="fa fa-download fa-lg" ></i></button></label>
 									    		<button type="button" class="btn btn-sm ml-2" onclick="showModal('protree',<%=projectdatadetails[0]%>)"><img src="view/images/preview3.png"></button>
 									    		<%} %>
 									    		<input class="form-control" type="file" name="producttreeimg" id="producttreeimg" accept="application/pdf , image/* "  onchange=" editcheck('producttreeimg',1)" >
@@ -130,7 +143,7 @@ String pearlimg=  (String)request.getAttribute("pearlimg");
 									    	<td>
 												<label><b>3. PEARL/TRL </b>
 												<%if(projectdatadetails[6]!=null){ %>
-												<button  type="submit" class="btn btn-sm style6" name="filename" value="pearl"  formaction="ProjectDataSystemSpecsFileDownload.htm" formtarget="_blank" ><i class="fa fa-download fa-lg" ></i></button></label>
+												<button  type="submit" class="btn btn-sm style6" name="filename" value="pearl"  formnovalidate formaction="ProjectDataSystemSpecsFileDownload.htm" formtarget="_blank" ><i class="fa fa-download fa-lg" ></i></button></label>
 												<button type="button" class="btn btn-sm ml-2" onclick="showModal('pearl',<%=projectdatadetails[0]%>)"><img src="view/images/preview3.png"></button>
 												<%} %>  
 												<input class="form-control" type="file" name="pearlimg" id="pearlimg" accept="application/pdf , image/* " onchange=" editcheck('pearlimg',1)" >
@@ -140,7 +153,7 @@ String pearlimg=  (String)request.getAttribute("pearlimg");
 											<td>
 										    	<label ><b>4. System Specification </b>
 										    	<%if(projectdatadetails[4]!=null){ %>  
-										    	<button  type="submit" class="btn btn-sm style6" name="filename" value="sysspecs"  formaction="ProjectDataSystemSpecsFileDownload.htm" formtarget="_blank" ><i class="fa fa-download fa-lg" ></i></button></label>
+										    	<button  type="submit" class="btn btn-sm style6" name="filename" value="sysspecs"  formnovalidate formaction="ProjectDataSystemSpecsFileDownload.htm" formtarget="_blank" ><i class="fa fa-download fa-lg" ></i></button></label>
 										    	<button class="btn btn-sm ml-2" type="button" onclick="showModal('sysspecs',<%=projectdatadetails[0]%>)"><img src="view/images/preview3.png"></button>
 										    	<%} %>
 										    	<input class="form-control" type="file" name="systemspecsfile" id="sysspec" accept="application/pdf , image/* "  onchange=" editcheck('sysspec',1)" >
@@ -169,6 +182,20 @@ String pearlimg=  (String)request.getAttribute("pearlimg");
 											<td><label><b>8. Last EB Date </b> </label> <input
 												type="text" data-date-format="dd/mm/yyyy" id="EB-date"
 												name="ebdate" class="form-control form-control"></td>
+											<td>
+												<label><b>9. Development Stage</b></label><br>
+												<select class="form-control items style7" name="devstageid" required="required" data-container="body">
+													<option disabled selected value="">Choose...</option>
+												<%if(projectStages!=null){
+													for(Object[] obj : projectStages){
+														int idx=stageOrder.indexOf(obj[1].toString());
+												%>
+													<option value="<%=obj[0]%>"
+														<%if(idx<currentIndex){ %>disabled="disabled"<%} %>
+														<%if(obj[0].toString().equals(currentDevStageId)){ %>selected="selected"<%} %>><%=obj[2]!=null?StringEscapeUtils.escapeHtml4(obj[2].toString()): " - " %></option>
+												<%} } %>
+												</select>
+											</td>
 										</tr>
 										<tr>
 											<td colspan="3">

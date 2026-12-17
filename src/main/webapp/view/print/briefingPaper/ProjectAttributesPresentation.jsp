@@ -77,15 +77,11 @@ if(projectidlist == null){
 	projectidlist = new ArrayList<String>();
 }
 LabMaster labInfo=(LabMaster)request.getAttribute("labInfo");
+// projectdatadetails[15] = projectstagecode of the saved CurrentProjectStage
+int devCodeIdx = 15;
 String lablogo = (String)request.getAttribute("lablogo");
 String Drdologo = (String)request.getAttribute("Drdologo");
 String pdc="";String mainpdc="";
-
-String labCode = session.getAttribute("labcode") != null
-                 ? session.getAttribute("labcode").toString().trim() : "";
-
-boolean isDlrl = !"DLRL".equalsIgnoreCase(labCode);
-int vspan = isDlrl ? 4 : 12;   // DLRL keeps the old 4-column layout, other labs use the 12-column grid
 %>
 
 
@@ -108,6 +104,7 @@ for (int z = 0; z < projectidlist.size(); z++) {
 	pdc = pdc + "(PDC:" + dateCell(projectattributes, 6, sdf1, sdf) + ")<br>";
 
 	Object[] projDetail = at(ProjectDetail, z);
+	char lt = 'a';   // running row letter (a), (b), (c) ...
 %>
 			<div class="carousel-item ">
 				<div class="content-header row ">
@@ -124,115 +121,63 @@ for (int z = 0; z < projectidlist.size(); z++) {
 
 					<b class="bp-23">Project : <%= cell(projDetail, 1) %><% if (z != 0) { %>(SUB)<% } %></b>
 					<hr class="bp-24">
-					<table class="subtables bp-25" <%= isDlrl ? "" : "style=\"table-layout:fixed; width:100%;\"" %>>
-						<% if (!isDlrl) { %>
+					<table class="subtables bp-25" style="table-layout:fixed; width:100%;">
 						<colgroup>
 							<col style="width:5%;">
 							<col style="width:19%;">
 							<% for (int c = 0; c < 12; c++) { %><col style="width:6.33%;"><% } %>
 						</colgroup>
-						<% } %>
+
+						<%-- (a) Project Title --%>
 						<tr>
-							<td class="bp-26">(a)</td>
+							<td class="bp-26">(<%=lt++%>)</td>
 							<td class="bp-27"><b>Project Title</b></td>
-							<td colspan="<%= vspan %>" class="bp-28">
+							<td colspan="12" class="bp-28">
 								<%= cell(projectattributes, 1) %><span class="bp-29">PDC -(<%= dateCell(projectattributes, 6, sdf1, sdf) %>)</span></td>
 						</tr>
+
+						<%-- (b) Category --%>
 						<tr>
-							<td class="bp-30">(b)</td>
-							<td class="bp-31"><b>Project Code</b></td>
-							<td colspan="<%= vspan %>" class="prjattr bp-32"><%= cell(projectattributes, 0) %></td>
-						</tr>
-						<tr>
-							<td class="bp-30">(c)</td>
+							<td class="bp-30">(<%=lt++%>)</td>
 							<td class="bp-31"><b>Category</b></td>
-							<td colspan="<%= vspan %>" class="prjattr bp-32"><%= cell(projectattributes, 14) %></td>
+							<td colspan="12" class="prjattr bp-32"><%= cell(projectattributes, 14) %></td>
 						</tr>
+
+						<%-- (c) Date of Sanction --%>
 						<tr>
-							<td class="bp-30">(d)</td>
+							<td class="bp-30">(<%=lt++%>)</td>
 							<td class="bp-31"><b>Date of Sanction</b></td>
-							<td colspan="<%= vspan %>" class="prjattr bp-32"><%= dateCell(projectattributes, 3, sdf1, sdf) %></td>
+							<td colspan="12" class="prjattr bp-32"><%= dateCell(projectattributes, 3, sdf1, sdf) %></td>
 						</tr>
+
+						<%-- (d) Nodal & Participating Labs --%>
 						<tr>
-							<td class="bp-33">(e)</td>
-							<td class="bp-31"><b>Nodal and Participating Labs</b></td>
-							<td colspan="<%= vspan %>" class="prjattr bp-32">
+							<td class="bp-33">(<%=lt++%>)</td>
+							<td class="bp-31"><b>Nodal &amp; Participating Labs</b></td>
+							<td colspan="12" class="prjattr bp-32">
 								<%= "-".equals(cell(projectattributes, 15)) ? "" : cell(projectattributes, 15) %>
 							</td>
 						</tr>
+
+						<%-- (e) Scope : label cells span 2 rows -> header row (Objective | Deliverables) + value row --%>
 						<tr>
-							<td class="bp-30">(f)</td>
+							<td rowspan="3" class="bp-30">(<%=lt++%>)</td>
+							<td class="bp-31"><b>Scope</b></td>
+							<td colspan="12" class="prjattr bp-32 bp-34"><%= cell(projectattributes, 17) %></td>
+						</tr>
+						<tr>
+							<%-- <td class="bp-30">(<%=lt++%>)</td> --%>
 							<td class="bp-31"><b>Objective</b></td>
-							<td colspan="<%= vspan %>" class="prjattr bp-32 bp-34"><%= cell(projectattributes, 4) %></td>
+							<td colspan="12" class="prjattr bp-32 bp-34"><%= cell(projectattributes, 4) %></td>
 						</tr>
 						<tr>
-							<td class="bp-30">(g)</td>
+							<%-- <td class="bp-30">(<%=lt++%>)</td> --%>
 							<td class="bp-31"><b>Deliverables</b></td>
-							<td colspan="<%= vspan %>" class="prjattr bp-32"><%= cell(projectattributes, 5) %></td>
+							<td colspan="12" class="prjattr bp-32"><%= cell(projectattributes, 5) %></td>
 						</tr>
 
-<%-- ====================== (h) (i) (j) : DIFFERENT UI PER LAB ====================== --%>
-<% if (!"DLRL".equalsIgnoreCase(labCode)) { %>
-
-						<%-- ---------- DLRL : Original / Revised layout ---------- --%>
 						<%
-							boolean hasRev = !revs.isEmpty();
-							String origPdc = hasRev ? dateCell(revs.get(0), 12, sdf1, sdf) : "-";
-							String currPdc = dateCell(projectattributes, 6, sdf1, sdf);
-						%>
-						<tr>
-						    <td rowspan="2" class="bp-30">(h)</td>
-						    <td rowspan="2" class="bp-31"><b>PDC</b></td>
-						    <td colspan="2" class="text-center">Original</td>
-						    <% if (hasRev) { %>
-						        <td colspan="2" class="text-center">Revised</td>
-						    <% } %>
-						</tr>
-						<tr>
-						    <% if (hasRev) { %>
-						        <td colspan="2" class="prjattr text-center"><%= origPdc %></td>
-						        <td colspan="2" class="prjattr text-center"><%= origPdc.equals(currPdc) ? "-" : currPdc %></td>
-						    <% } else { %>
-						        <td colspan="2" class="prjattr text-center"><%= currPdc %></td>
-						    <% } %>
-						</tr>
-
-						<tr>
-						    <td rowspan="3" class="bp-35">(i)</td>
-						    <td rowspan="3" class="pl-1"><b>Cost Breakup( In &#8377; <span class="currency">Lakhs</span>)</b></td>
-						    <% if (hasRev) { %>
-						        <td class="bp-36">RE Cost</td>
-						        <td class="prjattr text-center"><%= cell(revs.get(0), 17) %></td>
-						        <td colspan="2" class="prjattr text-center"><%= cell(projectattributes, 8) %></td>
-						</tr>
-						<tr>
-						        <td class="bp-36">FE Cost</td>
-						        <td class="prjattr text-center"><%= cell(revs.get(0), 16) %></td>
-						        <td colspan="2" class="prjattr text-center"><%= cell(projectattributes, 9) %></td>
-						</tr>
-						<tr>
-						        <td class="bp-36">Total Cost</td>
-						        <td class="prjattr text-center"><%= cell(revs.get(0), 11) %></td>
-						        <td colspan="2" class="prjattr text-center"><%= cell(projectattributes, 7) %></td>
-						</tr>
-						    <% } else { %>
-						        <td class="bp-36">RE Cost</td>
-						        <td class="prjattr"><%= cell(projectattributes, 8) %></td>
-						</tr>
-						<tr>
-						        <td class="bp-36">FE Cost</td>
-						        <td class="prjattr"><%= cell(projectattributes, 9) %></td>
-						</tr>
-						<tr>
-						        <td class="bp-36">Total Cost</td>
-						        <td class="prjattr"><%= cell(projectattributes, 7) %></td>
-						</tr>
-						    <% } %>
-
-<% } else { %>
-
-						<%-- ---------- OTHER LABS : Original / Rev. 1 / Rev. 2 / Current, in the same table rows ---------- --%>
-						<%
+							// ---- PDC / Cost values : Original, Rev. 1, Rev. 2, Current ----
 							// revs: index 0 = Original, 1 = Rev. 1, 2 = Rev. 2. Current = projectattributes.
 							// If there is no revision at all, Current is used as Original.
 							boolean noRev = revs.isEmpty();
@@ -245,19 +190,14 @@ for (int z = 0; z < projectidlist.size(); z++) {
 								noRev ? dateCell(projectattributes, 6, sdf1, sdf) : dateCell(r0, 12, sdf1, sdf),
 								dateCell(r1, 12, sdf1, sdf), dateCell(r2, 12, sdf1, sdf),
 								dateCell(projectattributes, 6, sdf1, sdf) };
-							String[] reVals = {
-								noRev ? cell(projectattributes, 8) : cell(r0, 17),
-								cell(r1, 17), cell(r2, 17), cell(projectattributes, 8) };
-							String[] feVals = {
-								noRev ? cell(projectattributes, 9) : cell(r0, 16),
-								cell(r1, 16), cell(r2, 16), cell(projectattributes, 9) };
 							String[] totVals = {
 								noRev ? cell(projectattributes, 7) : cell(r0, 11),
 								cell(r1, 11), cell(r2, 11), cell(projectattributes, 7) };
 						%>
-						<%-- (h) PDC --%>
+
+						<%-- (f) PDC --%>
 						<tr>
-						    <td rowspan="2" class="bp-30">(h)</td>
+						    <td rowspan="2" class="bp-30">(<%=lt++%>)</td>
 						    <td rowspan="2" class="bp-31"><b>PDC</b></td>
 						    <% for (int c = 0; c < 4; c++) { %><td colspan="3" class="text-center"><b><%= heads[c] %></b></td><% } %>
 						</tr>
@@ -265,55 +205,17 @@ for (int z = 0; z < projectidlist.size(); z++) {
 						    <% for (int c = 0; c < 4; c++) { %><td colspan="3" class="prjattr text-center"><%= pdcVals[c] %></td><% } %>
 						</tr>
 
-						<%-- (i) Cost Breakup --%>
+						<%-- (g) Cost break-up (including FE) --%>
 						<tr>
-						    <td rowspan="4" class="bp-35">(i)</td>
-						    <td class="pl-1"><b>Cost Breakup( In &#8377; <span class="currency">Lakhs</span>)</b></td>
+						    <td rowspan="2" class="bp-35">(<%=lt++%>)</td>
+						    <td rowspan="2" class="pl-1"><b>Cost break-up (including FE)</b><br>(In &#8377; <span class="currency">Lakhs</span>)</td>
 						    <% for (int c = 0; c < 4; c++) { %><td colspan="3" class="text-center"><b><%= heads[c] %></b></td><% } %>
 						</tr>
 						<tr>
-						    <td class="bp-36">RE Cost</td>
-						    <% for (int c = 0; c < 4; c++) { %><td colspan="3" class="prjattr text-center"><%= reVals[c] %></td><% } %>
-						</tr>
-						<tr>
-						    <td class="bp-36">FE Cost</td>
-						    <% for (int c = 0; c < 4; c++) { %><td colspan="3" class="prjattr text-center"><%= feVals[c] %></td><% } %>
-						</tr>
-						<tr>
-						    <td class="bp-36">Total Cost</td>
 						    <% for (int c = 0; c < 4; c++) { %><td colspan="3" class="prjattr text-center"><%= totVals[c] %></td><% } %>
 						</tr>
-<% } %>
 
-						<%-- (j) No. of Meetings held : DLRL keeps the old layout --%>
-						<% if (isDlrl) { %>
-						<tr>
-							<td class="bp-33">(j)</td>
-							<td class="bp-31"><b>No.of Meetings held</b></td>
-							<td colspan="4">
-								<%
-								    Map<String, Object> ebPmrcMap = new LinkedHashMap<String, Object>();
-								    ebPmrcMap.put("PMRB", 0);
-								    ebPmrcMap.put("EB", 0);
-
-								    List<Object[]> ebandpmrcsub = at(ebandpmrccount, z);
-								    if (ebandpmrcsub != null) {
-								        for (Object[] row : ebandpmrcsub) {
-								            if (row != null && row.length > 1 && row[0] != null) {
-								                ebPmrcMap.put(row[0].toString().trim(), row[1] != null ? row[1] : 0);
-								            }
-								        }
-								    }
-
-								    for (Map.Entry<String, Object> e : ebPmrcMap.entrySet()) {
-								%>
-								    <b><%= e.getKey() %> : </b>
-								    <span><%= e.getValue() %></span> &emsp;&emsp;
-								<%  } %>
-							</td>
-						</tr>
-						<% } else { %>
-<%-- (j) No. of Meetings held : AB | PMB/EB | PMRB, each shows (Planned/Held) --%>
+						<%-- (h) No. of ABs, PMBs/EBs and PJMBs/PMRBs held : (Planned/Held) --%>
 						<%
 							// ebandpmrccount rows: row[0] = committee code, row[1] = held count
 							long abCnt = 0, pmbEbCnt = 0, pmrbCnt = 0;
@@ -326,7 +228,7 @@ for (int z = 0; z < projectidlist.size(); z++) {
 							        try { n = Long.parseLong(row[1] == null ? "0" : row[1].toString().trim()); } catch (Exception ex) { n = 0; }
 							        if ("AB".equals(code)) abCnt += n;
 							        else if ("PMB".equals(code) || "EB".equals(code)) pmbEbCnt += n;
-							        else if ("PMRB".equals(code)) pmrbCnt += n;
+							        else if ("PMRB".equals(code) || "PJMB".equals(code)) pmrbCnt += n;
 							    }
 							}
 							String[] mHeads = { "AB", "PMB/EB", "PMRB" };
@@ -349,34 +251,51 @@ for (int z = 0; z < projectidlist.size(); z++) {
 							long[] mHeld = { abCnt, pmbEbCnt, pmrbCnt };
 						%>
 						<tr>
-							<td rowspan="3" class="bp-33">(j)</td>
-							<td rowspan="3" class="bp-31"><b>No.of Meetings held</b></td>
+							<td rowspan="3" class="bp-33">(<%=lt++%>)</td>
+							<td rowspan="3" class="bp-31"><b>No. of ABs, PMBs/EBs and PJMBs/PMRBs held</b></td>
 							<% for (int c = 0; c < 3; c++) { %><td colspan="4" class="text-center"><b><%= mHeads[c] %></b></td><% } %>
 						</tr>
 						<tr>
 							<% for (int c = 0; c < 3; c++) { %><td colspan="4" class="text-center">(<span style="color:green;">Planned</span>/<span style="color:red;">Held</span>)</td><% } %>
 						</tr>
 						<tr>
-							<% for (int c = 0; c < 3; c++) { %><td colspan="4" class="prjattr text-center"><%= mPlanned[c] %> / <%= mHeld[c] %></td><% } %>
+							<% for (int c = 0; c < 3; c++) { %><td colspan="4" class="prjattr text-center"><%= mHeld[c] > 0 ?  mPlanned[c] : " - " %> / <%= mHeld[c] > 0 ?  mHeld[c] : " - "%></td><% } %>
 						</tr>
 
-						<% } %>
-
-						<%-- (k) Current Stage : shown for every lab --%>
+						<%-- (i) Current Status of Project : crossed stages turn green --%>
 						<%
 							Object[] pd = at(projectdatadetails, z);
-							String colorCode = (pd != null && pd.length > 11 && pd[11] != null
-							                    && pd[11].toString().matches("#[0-9a-fA-F]{6}"))
-							                   ? pd[11].toString() : "#77D970";
-							String className = "C" + colorCode.replace("#", "").toUpperCase();
-							String stage = (pd != null && pd.length > 10 && pd[10] != null) ? pd[10].toString() : null;
+
+							// code, label, colour  (in the order the project moves through them)
+							String[][] devStages = {
+								{ "DES", "Design",               "#BF423A" },
+								{ "RES", "Realisation",          "#FFC33C" },
+								{ "TAE", "Testing &amp; Evaluation", "#1D6BBB" },
+								{ "RFC", "Ready for Closure",    "#00B35B" }
+							};
+							String devCode = cell(pd, devCodeIdx);
+
+							// position of the current stage; every stage BEFORE it is "crossed" and turns green
+							int currentStageIdx = -1;
+							for (int s = 0; s < devStages.length; s++) {
+								if (devStages[s][0].equalsIgnoreCase(devCode)) { currentStageIdx = s; break; }
+							}
+							String crossedColor = "#00B35B";   // green
 						%>
 						<tr>
-							<td class="bp-33">(k)</td>
-							<td class="bp-37"><b>Current Stage of Project</b></td>
-							<td colspan="<%= vspan %>" class="ctm-td <%= className %>">
-								<%= stage != null ? "<b>" + stage + "</b>" : "Data Not Found" %>
-							</td>
+							<td class="bp-33">(<%=lt++%>)</td>
+							<td class="bp-37"><b>Current Status of Project</b></td>
+							<% for (int s = 0; s < devStages.length; s++) {
+								String[] st = devStages[s];
+								boolean crossed = s < currentStageIdx;      // stage already passed
+								boolean current = s == currentStageIdx;     // stage the project is in now
+								String chipColor = crossed ? crossedColor : st[2];
+							%>
+								<td colspan="3" class="text-center">
+									<span style="display:inline-block; padding:4px 10px; font-weight:bold; color:<%= crossed ? "#fff" : "#000" %>; background-color:<%= chipColor %>; -webkit-print-color-adjust:exact; print-color-adjust:exact;"><%= st[1] %></span>
+									<% if (current) { %><span style="color:green; font-size:22px; font-weight:bold; margin-left:4px; vertical-align:middle;">&#10004;</span><% } %>
+								</td>
+							<% } %>
 						</tr>
 					</table>
 				</div>

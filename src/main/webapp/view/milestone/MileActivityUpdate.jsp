@@ -27,6 +27,7 @@
   List<Object[]> AllLabsList = (List<Object[]>)request.getAttribute("AllLabsList");
   List<Object[]> StatusList=(List<Object[]>)request.getAttribute("StatusList");
   String LabCode =(String)session.getAttribute("labcode");
+  // LabCode = "DLRL";
   
   System.out.println(LabCode);
   List<Object[]> EmpList=(List<Object[]>)request.getAttribute("EmpList");
@@ -356,11 +357,11 @@
 								</td>
 								<%if("DLRL".equalsIgnoreCase(LabCode)){ %>
 									<td>
-								             <button class="btn btn-sm btn-bg" type="button" data-toggle="modal" data-target="#exampleModal" onclick='actionEditform("<%= sdf.format(obj[2]) %>", 
-								                            "<%= StringEscapeUtils.escapeEcmaScript(obj[1].toString()) %>", 
-								                            "<%= StringEscapeUtils.escapeEcmaScript(obj[3].toString()) %>", 
-								                            "<%= obj[0] %>")'>
-								             <i class="fa fa-pencil-square-o" aria-hidden="true"></i></button>
+						             <button class="btn btn-sm btn-bg" type="button" data-toggle="modal" data-target="#exampleModal" onclick='actionEditform("<%= sdf.format(obj[2]) %>", 
+						                            "<%= StringEscapeUtils.escapeEcmaScript(obj[1].toString()) %>", 
+						                            "<%= StringEscapeUtils.escapeEcmaScript(obj[3].toString()) %>", 
+						                            "<%= obj[0] %>")'>
+						             <i class="fa fa-pencil-square-o" aria-hidden="true"></i></button>
 									</td>
 								<%} %>
 							</tr>

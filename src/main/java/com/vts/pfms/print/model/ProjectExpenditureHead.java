@@ -35,6 +35,38 @@ public class ProjectExpenditureHead {
 	@Column(name = "row_order")
 	private Integer rowOrder;
 
+	@Column(name = "sanctioned_re", precision = 15, scale = 2)
+	private BigDecimal sanctionedRe;
+
+	@Column(name = "sanctioned_fe", precision = 15, scale = 2)
+	private BigDecimal sanctionedFe;
+
+	@Column(name = "expenditure_re", precision = 15, scale = 2)
+	private BigDecimal expenditureRe;
+
+	@Column(name = "expenditure_fe", precision = 15, scale = 2)
+	private BigDecimal expenditureFe;
+
+	@Column(name = "commitment_re", precision = 15, scale = 2)
+	private BigDecimal commitmentRe;
+
+	@Column(name = "commitment_fe", precision = 15, scale = 2)
+	private BigDecimal commitmentFe;
+
+	@Column(name = "in_pipeline_re", precision = 15, scale = 2)
+	private BigDecimal inPipelineRe;
+
+	@Column(name = "in_pipeline_fe", precision = 15, scale = 2)
+	private BigDecimal inPipelineFe;
+
+	@Column(name = "balance_re", precision = 15, scale = 2)
+	private BigDecimal balanceRe;
+
+	@Column(name = "balance_fe", precision = 15, scale = 2)
+	private BigDecimal balanceFe;
+
+	// Legacy database compatibility. These are retained so existing persisted data
+	// can still be read while new uploads use the separate RE/FE columns.
 	@Column(name = "sanctioned", precision = 15, scale = 2)
 	private BigDecimal sanctioned;
 

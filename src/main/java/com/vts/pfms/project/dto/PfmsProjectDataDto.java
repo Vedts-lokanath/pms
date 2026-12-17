@@ -22,6 +22,7 @@ public class PfmsProjectDataDto {
 		private MultipartFile PEARLImg;
 		private String procLimit;
 		private String CurrentStageId;
+		private String CurrentProjectStage;
 		private Date LastPmrcDate;
 		private Date LastEBDate;
 		private String RevisionNo;

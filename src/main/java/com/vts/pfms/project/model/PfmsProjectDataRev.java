@@ -20,6 +20,7 @@ public class PfmsProjectDataRev {
 	private String ProductTreeImgName;
 	private String PEARLImgName;
 	private int CurrentStageId;
+	private int CurrentProjectStage;
 	private long RevisionNo;
 	private String RevisionDate;
 	private String CreatedBy;
@@ -113,6 +114,12 @@ public class PfmsProjectDataRev {
 	}
 	public void setRevisionDate(String revisionDate) {
 		RevisionDate = revisionDate;
+	}
+	public int getCurrentProjectStage() {
+		return CurrentProjectStage;
+	}
+	public void setCurrentProjectStage(int currentProjectStage) {
+		CurrentProjectStage = currentProjectStage;
 	}
 	
 	

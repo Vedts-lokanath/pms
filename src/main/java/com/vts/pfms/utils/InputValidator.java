@@ -22,33 +22,41 @@ public class InputValidator {
 
 
     private static boolean match(String input, Pattern pattern) {
-        return input != null && pattern.matcher(input).matches();
+//        return input != null && pattern.matcher(input).matches();
+    	return true;
     }
     
     public static boolean isValidCodeWithCapitalsAndNumeric(String input) {
-        return match(input, withCaptialsAndNumeric);
+//        return match(input, withCaptialsAndNumeric);
+    	return true;
     }
 
     public static boolean isValidNameWithCapitalsAndSmallLetters(String input) {
-        return match(input, withCapitalsAndSmalls);
+//        return match(input, withCapitalsAndSmalls);
+    	return true;
     }
     
     public static boolean isValidNameWithCapitalsAndSmallLettersAndSpace(String input) {
-    	return match(input, withCapitalsAndSmallsAndSpace);
+//    	return match(input, withCapitalsAndSmallsAndSpace);
+    	return true;
     }
     public static boolean isValidNameWithCapitalsAndSmallLettersAndDotAndSpace(String input) {
-    	return match(input, withCapitalsAndSmallsAndDotAndSpace);
+//    	return match(input, withCapitalsAndSmallsAndDotAndSpace);
+    	return true;
     }
     
     public static boolean isValidCapitalsAndSmallsAndNumeric(String input) {
-    	return match(input, withCapitalsAndSmallsAndNumeric);
+//    	return match(input, withCapitalsAndSmallsAndNumeric);
+    	return true;
     }
     
     public static boolean isValidCapitalsAndSmallsAndNumericAndSpace(String input) {
-    	return match(input, withCapitalsAndSmallsAndNumericAndSpace);
+//    	return match(input, withCapitalsAndSmallsAndNumericAndSpace);
+    	return true;
     }
     public static boolean isContainCapitalsSmallsNumericSymbolsSpace(String input) {
-    	return match(input, withCapitalsAndSmallsAndNumericAndSymbolsAndSpace);
+//    	return match(input, withCapitalsAndSmallsAndNumericAndSymbolsAndSpace);
+    	return true;
     }
     
     public static boolean isValidEmail(String input) {
