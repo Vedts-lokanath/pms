@@ -1,11 +1,13 @@
 package com.vts.pfms.print.service;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.web.multipart.MultipartFile;
 
 import com.vts.pfms.committee.model.Committee;
 import com.vts.pfms.milestone.dto.MilestoneActivityLevelConfigurationDto;
+import com.vts.pfms.milestone.model.MilestoneActivityFutureProgress;
 import com.vts.pfms.model.BriefingFinance;
 import com.vts.pfms.model.BriefingHeading;
 import com.vts.pfms.model.BriefingHeadingDetails;
@@ -160,4 +162,9 @@ public interface PrintService {
 	public long previouseHeadingAdd(String scheduleidto, String scheduleidfrom, String[] headingIds, String userId) throws Exception;
 	public int updateRemarks(long long1, String remarks, String userId) throws Exception;
 	public List<Object[]> SunSetMilestones(String projectId) throws Exception;
+	Object[] getLastMeetingCreatedForProgramme(String programmeId, String committeId) throws Exception;
+	public long saveFutureProgressForMilestone(MilestoneActivityFutureProgress progress) throws Exception;
+	public List<MilestoneActivityFutureProgress> findByScheduleId(Long scheduleId) throws Exception;
+	public Committee findByCommitteeCode(String committeeShortName) throws Exception;
+	public List<Object[]> getProcurementDetails(String proid) throws Exception;
 }

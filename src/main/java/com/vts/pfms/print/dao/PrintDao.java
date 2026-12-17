@@ -7,6 +7,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.vts.pfms.committee.model.Committee;
 import com.vts.pfms.committee.model.CommitteeMeetingDPFMFrozen;
 import com.vts.pfms.committee.model.PfmsNotification;
+import com.vts.pfms.milestone.model.MilestoneActivityFutureProgress;
 import com.vts.pfms.milestone.model.MilestoneActivityLevelConfiguration;
 import com.vts.pfms.model.BriefingFinance;
 import com.vts.pfms.model.BriefingHeading;
@@ -161,5 +162,11 @@ public interface PrintDao {
 	public List<BriefingHeadingDetails> getDetailsByHeadingAndSCheduleId(String headingid, String scheduleid) throws Exception;
 	public long saveAllDetails(List<BriefingHeadingDetails> list) throws Exception;
 	public int updateRemarks(long activityId, String remarks, String userId) throws Exception;
+	public Object[] getLastMeetingCreatedForProgramme(String programmeId, String committeeId) throws Exception;
+	public long saveFutureProgressForMilestone(MilestoneActivityFutureProgress progress) throws Exception;
+	public MilestoneActivityFutureProgress findByScheduleIdAndMilestoneAcitivityId(Long scheduleId, Long milestoneActivityId) throws Exception;
+	List<MilestoneActivityFutureProgress> findByScheduleId(Long scheduleId) throws Exception;
+	public Committee findByCommitteeCode(String committeeShortName) throws Exception ;
+	public List<Object[]> getProcurementDetails(String proid) throws Exception;
 
 }

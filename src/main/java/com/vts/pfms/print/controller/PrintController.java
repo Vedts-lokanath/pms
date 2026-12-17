@@ -27,6 +27,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -68,8 +69,10 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -116,6 +119,7 @@ import com.vts.pfms.header.service.HeaderService;
 import com.vts.pfms.master.dto.ProjectFinancialDetails;
 import com.vts.pfms.milestone.dto.MilestoneActivityLevelConfigurationDto;
 import com.vts.pfms.milestone.dto.ProjectUtilizationBriefingDto;
+import com.vts.pfms.milestone.model.MilestoneActivityFutureProgress;
 import com.vts.pfms.milestone.model.ProjectEconomicImpact;
 import com.vts.pfms.milestone.service.MilestoneService;
 import com.vts.pfms.model.BriefingFinance;
@@ -130,11 +134,13 @@ import com.vts.pfms.print.model.FavouriteSlidesModel;
 import com.vts.pfms.print.model.InitiationSanction;
 import com.vts.pfms.print.model.InitiationsanctionCopyAddr;
 import com.vts.pfms.print.model.PfmsBriefingTransaction;
+import com.vts.pfms.print.model.ProjectExpenditureHead;
 import com.vts.pfms.print.model.ProjectOverallFinance;
 import com.vts.pfms.print.model.ProjectSlideFreeze;
 import com.vts.pfms.print.model.ProjectSlides;
 import com.vts.pfms.print.model.RecDecDetails;
 import com.vts.pfms.print.model.TechImages;
+import com.vts.pfms.print.service.ExpenditureHeadService;
 import com.vts.pfms.print.service.PrintService;
 import com.vts.pfms.project.dto.ProjectSlideDto;
 import com.vts.pfms.project.service.ProjectService;
@@ -151,6 +157,9 @@ public class PrintController {
 
 	@Autowired
 	PrintService service;
+
+	@Autowired
+	ExpenditureHeadService headService;
 	
 	@Autowired
 	PFTSService pftsService;
@@ -164,9 +173,6 @@ public class PrintController {
 	
 	@Autowired
 	FeignClientService PFMSserv;
-
-	@Value("${server_uri}")
-    private String uri;
 	
 	@Value("${ProjectCost}")
 	private long ProjectCost;
@@ -718,7 +724,7 @@ public class PrintController {
 	        req.setAttribute("levelid", mileStoneLevelId != null ? mileStoneLevelId[0].toString() : "2");
 
 	        // Project Data
-	        processProjectData(req, projectid, committeeid, uri, projectLabCode, UserId, IsIbasConnected,ses);
+	        processProjectData(req, projectid, committeeid, projectLabCode, UserId, IsIbasConnected,ses);
 
 	        List<Object[]> projectdatadetails = (List<Object[]>) req.getAttribute("projectdatadetails");
 	        List<List<Object[]>> ebandpmrccount = (List<List<Object[]>>) req.getAttribute("ebandpmrccount");
@@ -1046,7 +1052,7 @@ public class PrintController {
 			req.setAttribute("levelid", mileStoneLevelId!=null?mileStoneLevelId[0].toString():"2");
 			
 			// Project Data
-			processProjectData(req, projectid, committeeid, uri, projectLabCode, UserId, IsIbasConnected,ses);
+			processProjectData(req, projectid, committeeid, projectLabCode, UserId, IsIbasConnected,ses);
 
 
 			List<Object[]> projectdatadetails = (List<Object[]>) req.getAttribute("projectdatadetails");
@@ -1770,6 +1776,15 @@ public class PrintController {
     		req.setAttribute("nextMeetVenue", service.BriefingMeetingVenue(projectid, committeeid));
     		
     		String LevelId= "2";
+			processProjectData(req, projectid, committeeid, projectLabCode, UserId, IsIbasConnected, ses);
+
+	    	List<Object[]> SpecialCommitteesList =  service.SpecialCommitteesList(LabCode);
+			Map<String, List<Object[]>> reviewMeetingListMap = new HashMap<String, List<Object[]>>();
+			for(Object[] obj : SpecialCommitteesList) {
+				reviewMeetingListMap.put(obj[1]+"", service.ReviewMeetingList(projectid, obj[1]+""));
+			}
+			req.setAttribute("reviewMeetingListMap", reviewMeetingListMap);
+			milestoneLevelDataMap(req, reviewMeetingListMap, projectid, CommitteeCode);
 			
 			if(service.MileStoneLevelId(projectid,committeeid) != null) {
 				LevelId= service.MileStoneLevelId(projectid,committeeid)[0].toString();
@@ -3162,6 +3177,7 @@ public class PrintController {
 			
 			String projectid=req.getParameter("projectid");
 			String committeeid = req.getParameter("committeeid");
+			String projectCode = "";
 
 			List<Object[]> projectslist =service.LoginProjectDetailsList(EmpId,Logintype,LabCode);
 			List<Object[]> SpecialCommitteesList =  service.SpecialCommitteesList(LabCode);
@@ -3176,6 +3192,7 @@ public class PrintController {
 
 			if (projectid == null && !projectslist.isEmpty()) {
 			    projectid = projectslist.get(0)[0].toString();
+			    projectCode = projectslist.get(0)[4].toString();
 			}
 
 			if(committeeid==null || (committeeid!=null && Long.parseLong(committeeid)==0)) {
@@ -3185,12 +3202,15 @@ public class PrintController {
 			Committee committee = service.getCommitteeData(committeeid);
 			List<Object[]> projectDetails2 = service.ProjectDetails(projectid);
 			String projectLabCode = projectDetails2.get(0)[5].toString();
+			if(projectCode == null || projectCode.isBlank()) {
+				projectCode = projectDetails2.get(0)[4].toString();
+			}
 
 			
 	    	req.setAttribute("committeeData", committee);
 			req.setAttribute("committeeMetingsCount", service.ProjectCommitteeMeetingsCount(projectid, "0", "0", "0", "0", committee.getCommitteeShortName().trim()) );
 			
-			processProjectData(req, projectid, committeeid, uri, projectLabCode, UserId, IsIbasConnected,ses);
+			processProjectData(req, projectid, committeeid, projectLabCode, UserId, IsIbasConnected,ses);
 
 			Map<String, List<Object[]>> reviewMeetingListMap = new HashMap<String, List<Object[]>>();
 			for(Object[] obj : SpecialCommitteesList) {
@@ -3227,6 +3247,7 @@ public class PrintController {
 	    	req.setAttribute("Drdologo", LogoUtil.getDRDOLogoAsBase64String());
 	    	req.setAttribute("thankYouImg", LogoUtil.getThankYouImageAsBase64String());
     		req.setAttribute("projectid", projectid);
+    		req.setAttribute("projectCode", projectCode);
     		req.setAttribute("committeeid", committeeid);
     		req.setAttribute("ProjectCost",ProjectCost);
     		req.setAttribute("isCCS",projectDetails2.get(0)[6].toString());
@@ -3242,7 +3263,7 @@ public class PrintController {
 	
 	
 	// add token from the session
-	public int processProjectData(HttpServletRequest req, String projectid, String committeeid, String uri, String LabCode, String UserId, String IsIbasConnected,HttpSession ses) throws Exception{	  
+	public int processProjectData(HttpServletRequest req, String projectid, String committeeid, String LabCode, String UserId, String IsIbasConnected,HttpSession ses) throws Exception{	  
 		  
     	String token=(String)ses.getAttribute("token");
     	String auToken = "Bearer "+token;
@@ -3274,6 +3295,14 @@ public class PrintController {
 		List<List<ProjectUtilizationBriefingDto>> training = new ArrayList<>();
 		List<List<ProjectEconomicImpact>> econmicImpact  = new ArrayList<>();
 		
+	    List<List<Object[]>> procurementDetails = new ArrayList<>();
+	    List<List<ProjectExpenditureHead>> expenditureHeads = new ArrayList<>();
+		
+		Committee committeeData = service.getCommitteeData(committeeid);
+		Set<String> cc = new LinkedHashSet<String>();
+		
+		cc.add("PMRB");
+		cc.add("EB");
 
 	    try {
 
@@ -3285,8 +3314,46 @@ public class PrintController {
 	    		TechImages.add(service.getTechList(proid));
 	    		ebandpmrccount.add(service.EBAndPMRCCount(proid));
 	    		milestones.add(service.Milestones(proid, committeeid));
-	    		lastpmrcactions.add(service.LastPMRCActions(proid, committeeid));
-	    		lastpmrcminsactlist.add(service.LastPMRCActions1(proid, committeeid));
+	    		if("DLRL".equalsIgnoreCase(LabCode) && committeeData != null && cc.contains(committeeData.getCommitteeShortName())) {
+	    			Committee pmrb = service.findByCommitteeCode("PMRB");
+	    			Committee eb = service.findByCommitteeCode("EB");
+	    			List<Object[]> allActions = new ArrayList<Object[]>();
+	    			
+	    			List<Object[]> pmrcActions = service.LastPMRCActions(proid, String.valueOf(pmrb.getCommitteeId()));
+	    			List<Object[]> ebActions = service.LastPMRCActions(proid, String.valueOf(eb.getCommitteeId()));
+	    			
+	    			if("PMRB".equalsIgnoreCase(committeeData.getCommitteeShortName())) {
+		    			allActions.addAll(pmrcActions);
+		    			allActions.addAll(ebActions);
+	    			}else if("EB".equalsIgnoreCase(committeeData.getCommitteeShortName())) {
+	    				allActions.addAll(ebActions);
+	    				allActions.addAll(pmrcActions);		    			
+	    			}
+	    			
+	    			lastpmrcactions.add(allActions);
+	    		}else {
+	    			lastpmrcactions.add(service.LastPMRCActions(proid, committeeid));
+	    		}
+	    		if("DLRL".equalsIgnoreCase(LabCode) && committeeData != null && cc.contains(committeeData.getCommitteeShortName())) {
+	    			Committee pmrb = service.findByCommitteeCode("PMRB");
+	    			Committee eb = service.findByCommitteeCode("EB");
+	    			List<Object[]> allActions = new ArrayList<Object[]>();
+	    			
+	    			List<Object[]> pmrcActions = service.LastPMRCActions1(proid, String.valueOf(pmrb.getCommitteeId()));
+	    			List<Object[]> ebActions = service.LastPMRCActions1(proid, String.valueOf(eb.getCommitteeId()));
+	    			
+	    			if("PMRB".equalsIgnoreCase(committeeData.getCommitteeShortName())) {
+		    			allActions.addAll(pmrcActions);
+		    			allActions.addAll(ebActions);
+	    			}else if("EB".equalsIgnoreCase(committeeData.getCommitteeShortName())) {
+	    				allActions.addAll(ebActions);
+	    				allActions.addAll(pmrcActions);		    			
+	    			}
+	    			
+	    			lastpmrcminsactlist.add(allActions);
+	    		}else {
+		    		lastpmrcminsactlist.add(service.LastPMRCActions1(proid, committeeid));
+	    		}
 	    		List<Object[]> projDetails = service.ProjectDetails(proid);
 	    		ProjectDetails.add(!projDetails.isEmpty() ? projDetails.get(0) : new Object[0]);
 	    		ganttchartlist.add(service.GanttChartList(proid));
@@ -3302,9 +3369,13 @@ public class PrintController {
 				infrastructure.add(milservice.getInfrastructureDetailsForBriefing(proid));
 				training.add(milservice.getTrainingDetailsForBriefing(proid));
 				econmicImpact.add(milservice.getEconomicImpactForBriefing(proid));
+				
+				procurementDetails.add(service.getProcurementDetails(proid));
 
 	    		Object[] prodetails = service.ProjectDataDetails(proid);
 	    		projectdatadetails.add(prodetails);
+	    		
+	    		expenditureHeads.add(headService.getActiveRows(Long.parseLong(proid)));
 	    		
 	    		if(prodetails!=null) {
 		    		String[] pdfs = new String[4];
@@ -3361,7 +3432,94 @@ public class PrintController {
 	    			req.setAttribute("procurementOnSanction", onSanction);
 	    		}
 	    	}
+	    	
+	    	List<Object[]> totalMileStones = service.totalProjectMilestones(projectid); // all milestone details for the project
+	    	List<Object[]> first  = null; // levelid 1
+	    	List<Object[]> second = null; // levelid 2
+	    	List<Object[]> three  = null; // levelid 3
+	    	List<Object[]> four   = null; // levelid 4
+	    	List<Object[]> five   = null; // levelid 5
 
+	    	Map<Integer,String> treeMapLevOne   = new TreeMap<>(); // level 1 id -> A1
+	    	Map<Integer,String> treeMapLevTwo   = new TreeMap<>(); // level 2 id -> A1-B1
+	    	Map<Integer,String> treeMapLevThree = new TreeMap<>(); // level 3 id -> A1-B1-C1
+	    	Map<Integer,String> treeMapLevFour  = new TreeMap<>(); // level 4 id -> A1-B1-C1-D1
+	    	Map<Integer,String> treeMapLevFive  = new TreeMap<>(); // level 5 id -> A1-B1-C1-D1-E1
+	    	TreeSet<Integer> AllMilestones = new TreeSet<>();      // milestone numbers in sorted order
+
+	    	if (!totalMileStones.isEmpty()) {
+	    	    for (Object[] obj : totalMileStones) {
+	    	        AllMilestones.add(Integer.parseInt(obj[22].toString()));
+	    	    }
+
+	    	    // Level 1
+	    	    for (Integer mile : AllMilestones) {
+	    	        int count = 1;
+	    	        first = totalMileStones.stream()
+	    	                .filter(i -> i[26].toString().equalsIgnoreCase("1") && i[22].toString().equalsIgnoreCase(mile + ""))
+	    	                .map(objectArray -> new Object[]{objectArray[0], objectArray[2]})
+	    	                .collect(Collectors.toList());
+	    	        for (Object[] obj : first) {
+	    	            treeMapLevOne.put(Integer.parseInt(obj[1].toString()), "A" + (count++));
+	    	        }
+	    	    }
+
+	    	    // Level 2 (parent obj[2], own id obj[3])
+	    	    for (Map.Entry<Integer,String> entry : treeMapLevOne.entrySet()) {
+	    	        int count = 1;
+	    	        second = totalMileStones.stream()
+	    	                .filter(i -> i[26].toString().equalsIgnoreCase("2") && i[2].toString().equalsIgnoreCase(entry.getKey() + ""))
+	    	                .map(objectArray -> new Object[]{entry.getKey(), objectArray[3]})
+	    	                .collect(Collectors.toList());
+	    	        for (Object[] obj : second) {
+	    	            treeMapLevTwo.put(Integer.parseInt(obj[1].toString()), entry.getValue() + "-B" + (count++));
+	    	        }
+	    	    }
+
+	    	    // Level 3 (parent obj[3], own id obj[4])
+	    	    for (Map.Entry<Integer,String> entry : treeMapLevTwo.entrySet()) {
+	    	        int count = 1;
+	    	        three = totalMileStones.stream()
+	    	                .filter(i -> i[26].toString().equalsIgnoreCase("3") && i[3] != null && i[3].toString().equalsIgnoreCase(entry.getKey() + ""))
+	    	                .map(objectArray -> new Object[]{entry.getKey(), objectArray[4]})
+	    	                .collect(Collectors.toList());
+	    	        for (Object[] obj : three) {
+	    	            treeMapLevThree.put(Integer.parseInt(obj[1].toString()), entry.getValue() + "-C" + (count++));
+	    	        }
+	    	    }
+
+	    	    // Level 4 (parent obj[4], own id obj[5])
+	    	    for (Map.Entry<Integer,String> entry : treeMapLevThree.entrySet()) {
+	    	        int count = 1;
+	    	        four = totalMileStones.stream()
+	    	                .filter(i -> i[26].toString().equalsIgnoreCase("4") && i[4] != null && i[4].toString().equalsIgnoreCase(entry.getKey() + ""))
+	    	                .map(objectArray -> new Object[]{entry.getKey(), objectArray[5]})
+	    	                .collect(Collectors.toList());
+	    	        for (Object[] obj : four) {
+	    	            treeMapLevFour.put(Integer.parseInt(obj[1].toString()), entry.getValue() + "-D" + (count++));
+	    	        }
+	    	    }
+
+	    	    // Level 5 (parent obj[5], own id obj[6])
+	    	    for (Map.Entry<Integer,String> entry : treeMapLevFour.entrySet()) {
+	    	        int count = 1;
+	    	        five = totalMileStones.stream()
+	    	                .filter(i -> i[26].toString().equalsIgnoreCase("5") && i[5] != null && i[5].toString().equalsIgnoreCase(entry.getKey() + ""))
+	    	                .map(objectArray -> new Object[]{entry.getKey(), objectArray[6]})
+	    	                .collect(Collectors.toList());
+	    	        for (Object[] obj : five) {
+	    	            treeMapLevFive.put(Integer.parseInt(obj[1].toString()), entry.getValue() + "-E" + (count++));
+	    	        }
+	    	    }
+	    	}
+
+	    	req.setAttribute("treeMapLevOne", treeMapLevOne);
+	    	req.setAttribute("treeMapLevTwo", treeMapLevTwo);
+	    	req.setAttribute("treeMapLevThree", treeMapLevThree);
+	    	req.setAttribute("treeMapLevFour", treeMapLevFour);
+	    	req.setAttribute("treeMapLevFive", treeMapLevFive);
+	    	
+	    	
 	    	req.setAttribute("projectattributes", projectattributes);
 	    	req.setAttribute("ebandpmrccount", ebandpmrccount);
 	    	req.setAttribute("milestonedatalevel6", milestonesubsystemsnew);
@@ -3390,7 +3548,22 @@ public class PrintController {
 			req.setAttribute("infrastructureDetails", infrastructure);
 			req.setAttribute("trainingDetails", training);
 			req.setAttribute("econmicImpactDetails", econmicImpact);
-			
+
+			req.setAttribute("procurementDetails", procurementDetails);
+			req.setAttribute("expenditureHeads", expenditureHeads);
+
+	        Object[] nextMeetVenue = (Object[]) service.BriefingMeetingVenue(projectid, committeeid);
+	        req.setAttribute("nextMeetVenue", nextMeetVenue);
+	        if (nextMeetVenue != null && nextMeetVenue[0] != null) {
+	            Long scheduleId = Long.parseLong(nextMeetVenue[0].toString());
+	            Map<Long, MilestoneActivityFutureProgress> futureMap =
+	                service.findByScheduleId(scheduleId).stream()
+	                    .collect(Collectors.toMap(
+	                        MilestoneActivityFutureProgress::getMilestoneActivityId,
+	                        p -> p,
+	                        (a, b) -> a));   // ignores duplicates left over from the old insert-only save
+	            req.setAttribute("futureMap", futureMap != null ? futureMap : new LinkedHashMap<Long, MilestoneActivityFutureProgress>());
+	        }
 			return 1;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -6767,6 +6940,21 @@ public class PrintController {
 									if(j==12) {
 										switch(sheet.getRow(i).getCell(j).getCellType()) {
 										case BLANK:
+											pof.setNotaionalBalRE(0.00);
+											break;
+										case NUMERIC:
+										case FORMULA:
+											pof.setNotaionalBalRE(Double.valueOf(sheet.getRow(i).getCell(j).getNumericCellValue()));
+											break;
+										case STRING:
+											pof.setNotaionalBalRE(Double.valueOf(sheet.getRow(i).getCell(j).getStringCellValue().length()>0?sheet.getRow(i).getCell(j).getStringCellValue():"0.00"));
+											break;	 
+										}
+									}
+
+									if(j==13) {
+										switch(sheet.getRow(i).getCell(j).getCellType()) {
+										case BLANK:
 											pof.setNotaionalBalFE(0.00);
 											break;
 										case NUMERIC:
@@ -6778,21 +6966,6 @@ public class PrintController {
 											break;	 
 										}
 								
-									}
-									
-									if(j==13) {
-										switch(sheet.getRow(i).getCell(j).getCellType()) {
-										case BLANK:
-											pof.setNotaionalBalRE(0.00);
-											break;
-										case NUMERIC:
-										case FORMULA:
-											pof.setNotaionalBalRE(Double.valueOf(sheet.getRow(i).getCell(j).getNumericCellValue()));
-											break;
-										case STRING:
-											pof.setNotaionalBalRE(Double.valueOf(sheet.getRow(i).getCell(j).getStringCellValue().length()>0?sheet.getRow(i).getCell(j).getStringCellValue():"0.00"));
-											break;	 
-										}
 									}
 								}
 									
@@ -6964,6 +7137,7 @@ public class PrintController {
 
 				    return null;
 				}
+			  
 	@RequestMapping(value="PrgmBriefingPresentation.htm", method= {RequestMethod.POST, RequestMethod.GET})
 	public String prgmBriefingPresentation(HttpServletRequest req, HttpSession ses) throws Exception {
 		String UserId = (String) ses.getAttribute("Username");
@@ -7529,7 +7703,7 @@ public class PrintController {
 	        Object[] mileStoneLevelId = service.MileStoneLevelId(projectid, committeeid);
 	        req.setAttribute("levelid", mileStoneLevelId != null ? mileStoneLevelId[0].toString() : "2");
 
-	        processProjectData(req, projectid, committeeid, uri, projectLabCode, UserId, IsIbasConnected,ses);
+	        processProjectData(req, projectid, committeeid, projectLabCode, UserId, IsIbasConnected,ses);
 
 	        List<Object[]> projectdatadetails = (List<Object[]>) req.getAttribute("projectdatadetails");
 	        List<List<Object[]>> ebandpmrccount = (List<List<Object[]>>) req.getAttribute("ebandpmrccount");
@@ -8628,7 +8802,7 @@ public class PrintController {
 	        Object[] mileStoneLevelId = service.MileStoneLevelId(projectid, committeeid);
 	        req.setAttribute("levelid", mileStoneLevelId != null ? mileStoneLevelId[0].toString() : "2");
 
-	        processProjectData(req, projectid, committeeid, uri, projectLabCode, UserId, IsIbasConnected,ses);
+	        processProjectData(req, projectid, committeeid, projectLabCode, UserId, IsIbasConnected,ses);
 
 	        List<Object[]> projectdatadetails = (List<Object[]>) req.getAttribute("projectdatadetails");
 	        List<List<Object[]>> ebandpmrccount = (List<List<Object[]>>) req.getAttribute("ebandpmrccount");
@@ -9066,7 +9240,7 @@ public class PrintController {
 			req.setAttribute("levelid", mileStoneLevelId!=null?mileStoneLevelId[0].toString():"2");
 			
 			// Project Data
-			processProjectData(req, projectid, committeeid, uri, projectLabCode, UserId, IsIbasConnected, ses);
+			processProjectData(req, projectid, committeeid, projectLabCode, UserId, IsIbasConnected, ses);
 			
 			// Milestone Data for Committee
 			milestoneLevelDataMap(req, reviewMeetingListMap, projectid, committee.getCommitteeShortName().trim());
@@ -9080,5 +9254,49 @@ public class PrintController {
 			return "static/Error"; 
 	
     	}		
+	}
+	
+	@PostMapping(value = "MilestoneFutureProgressSubmit.htm", produces = "application/json")
+	@ResponseBody
+	public Map<String, Object> saveFutureProgressForMilestone(@RequestBody MilestoneActivityFutureProgress progress, HttpSession ses) {
+	    Map<String, Object> res = new HashMap<>();
+	    try {
+	        String error = null;
+	        String impact = progress.getPdcImpact();
+ 
+	        if (progress.getScheduleId() == null || progress.getMilestoneActivityId() == null) {
+	            error = "Meeting or milestone is missing";
+	        } else if (progress.getProgress() == null || progress.getProgress() < 0 || progress.getProgress() > 100) {
+	            error = "Progress must be between 0 and 100";
+	        } else if ((progress.getProposedOutlay() != null && progress.getProposedOutlay().signum() < 0)
+	                || (progress.getActualOutlay() != null && progress.getActualOutlay().signum() < 0)) {
+	            error = "Financial Outlay cannot be negative";
+	        } else if (impact != null && !impact.equals("Y") && !impact.equals("N")) {
+	            error = "Impact on PDC must be Yes or No";
+	        } else if ("Y".equals(impact) && (progress.getDelayMonths() == null || progress.getDelayMonths() < 1)) {
+	            error = "Please enter the Overall Delay in Months";
+	        }
+ 
+	        if (error != null) {
+	            res.put("success", false);
+	            res.put("message", error);
+	            return res;
+	        }
+ 
+	        // delay is stored only when there is an impact
+	        if (!"Y".equals(impact)) {
+	            progress.setDelayMonths(null);
+	        }
+	        progress.setCreatedBy((String) ses.getAttribute("Username"));
+ 
+	        long id = service.saveFutureProgressForMilestone(progress);
+	        res.put("success", id > 0);
+	        res.put("id", id);
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	        res.put("success", false);
+	        res.put("message", "Error while saving");
+	    }
+	    return res;
 	}
 }

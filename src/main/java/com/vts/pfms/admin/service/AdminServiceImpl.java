@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -47,6 +48,9 @@ public class AdminServiceImpl implements AdminService{
 	
 	@Autowired
 	ReversibleEncryptionAlg rea;
+	
+	@Value("${app.lab-code}")
+	private String labCode;
 	
 	
 	private static final Logger logger=LogManager.getLogger(AdminServiceImpl.class);
@@ -99,10 +103,16 @@ public class AdminServiceImpl implements AdminService{
 		logger.info(new Date() +"Inside SERVICE UserManagerInsert ");
 		if(dao.UserNamePresentCount(UserManageAdd.getUserName())==0) {
 		Login login=new Login();
+		
+		String formatedLabCode = labCode.substring(0,1).toUpperCase() + labCode.substring(1).toLowerCase();
+		String password = formatedLabCode + "@123";
+		
 		DivisionEmployee logindivision=new DivisionEmployee();
 		login.setUsername(UserManageAdd.getUserName());
-		login.setPassword("$2y$12$QTTMcjGKiCVKNvNa242tVu8SPi0SytTAMpT3XRscxNXHHu1nY4Kui");
+//		login.setPassword("$2y$12$QTTMcjGKiCVKNvNa242tVu8SPi0SytTAMpT3XRscxNXHHu1nY4Kui");
+		login.setPassword(encoder.encode(password));
 		login.setPfms("Y");
+		login.setIsDefaultPassword("Y");
 		login.setDivisionId(Long.parseLong(UserManageAdd.getDivision()));
 		login.setFormRoleId(Long.parseLong(UserManageAdd.getRole()));
 		login.setCreatedBy(Userid);
@@ -465,7 +475,7 @@ public class AdminServiceImpl implements AdminService{
 		model.setDesignation(dto.getDesignation());
 		model.setDesigLimit(Long.parseLong(dto.getDesigLimit()));
 		model.setDesigCadre(dto.getDesigCadre());
-		
+		model.setIsActive(1);
 		return dao.DesignationAddSubmit(model);
 	}
 	
@@ -644,7 +654,8 @@ public class AdminServiceImpl implements AdminService{
 		} 
 		@Override
 		public int resetPassword(String lid,String UserId, String labcode) throws Exception {
-			String password= labcode+"@1234";
+			String finalLabCode = labcode.substring(0,1).toUpperCase() + labcode.substring(1).toLowerCase();
+			String password= finalLabCode+"@123";
 			String newPasword=encoder.encode(password);
 			System.out.println(newPasword);
 			return dao.resetPassword(lid,UserId,newPasword,sdf1.format(new Date()));

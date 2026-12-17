@@ -34,6 +34,7 @@ public class PFTSFileDto {
 	private Date FinalChequeDate;
 	private Long PftsStatusId;
 	private String Remarks;
+	private String TenderType;
 	private String PDC;
 	private String IntegrationDate;
 	private String EnvisagedStatus;

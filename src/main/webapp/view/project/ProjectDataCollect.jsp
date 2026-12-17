@@ -32,8 +32,22 @@ NFormatConvertion nfc=new NFormatConvertion();
 List<Object[]> projectslist=(List<Object[]>)request.getAttribute("projectlist");
 String projectid=(String)request.getAttribute("projectid");
 List<Object[]> projectstagelist=(List<Object[]>)request.getAttribute("projectstagelist");
+List<Object[]> projectStages=(List<Object[]>)request.getAttribute("projectStages");
 String filesize=(String) request.getAttribute("filesize"); 
 
+/* Development stage order: a project cannot move back to an earlier stage */
+List<String> stageOrder=Arrays.asList("DES","RES","TAE","RFC");
+Object savedStage=request.getAttribute("currentDevStageId");
+String currentDevStageId=savedStage!=null ? savedStage.toString() : "";
+
+int currentIndex=-1; // -1 = nothing saved yet, so all stages are open
+if(projectStages!=null){
+	for(Object[] s : projectStages){
+		if(s[0].toString().equals(currentDevStageId)){
+			currentIndex=stageOrder.indexOf(s[1].toString());
+		}
+	}
+}
 
 %>
 <% 
@@ -132,6 +146,20 @@ String filesize=(String) request.getAttribute("filesize");
 											<td><label><b>8. Last EB Date </b> </label> <input
 												type="text" data-date-format="dd/mm/yyyy" id="EB-date"
 												name="ebdate" value="" class="form-control form-control">
+											</td>
+											<td>
+												<label><b>9. Development Stage</b></label><br>
+												<select class="form-control items style6" name="devstageid" required="required" data-container="body">
+													<option disabled selected value="">Choose...</option>
+												<%if(projectStages!=null){
+													for(Object[] obj : projectStages){
+														int idx=stageOrder.indexOf(obj[1].toString());
+												%>
+													<option value="<%=obj[0]%>"
+														<%if(idx<currentIndex){ %>disabled="disabled"<%} %>
+														<%if(obj[0].toString().equals(currentDevStageId)){ %>selected="selected"<%} %>><%=obj[2]!=null?StringEscapeUtils.escapeHtml4(obj[2].toString()): " - " %></option>
+												<%} } %>
+												</select>
 											</td>
 										</tr>
 										

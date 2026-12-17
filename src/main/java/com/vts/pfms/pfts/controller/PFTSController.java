@@ -5,7 +5,9 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import org.apache.logging.log4j.LogManager;
@@ -56,10 +58,7 @@ public class PFTSController {
 	PFTSService service;
 	
 //	private static final RestTemplate restTemplate = new RestTemplate();
-	
-	@Value("${server_uri}")
-    private String uri;
-	
+		
 	@Autowired
 	FeignClientService serv;
 	
@@ -257,9 +256,11 @@ public class PFTSController {
              String eventDate=req.getParameter("eventDate");
              String fileId=req.getParameter("fileId");
              String remarks=req.getParameter("remarks");
+             String tenderType=req.getParameter("tenderType");
              String demandNo=req.getParameter("demandNo");	  
          	String token=(String)ses.getAttribute("token");
         	String auToken = "Bearer "+token;
+            String flag=req.getParameter("flag");
              
              redir.addFlashAttribute("projectid",projectId);
              
@@ -304,7 +305,38 @@ public class PFTSController {
     				}
             	 service.updateCostOnDemand(demandOrderList,fileId,UserId);
              }
-			int result =service.upadteDemandFile(fileId,statusId,eventDate,remarks);
+			long result =service.upadteDemandFile(fileId,statusId,eventDate,remarks);
+
+             if(tenderType != null && !tenderType.trim().isEmpty()) {
+             	long tenderResult = service.updateTenderType(fileId, tenderType.trim(), UserId);
+             	if(tenderResult > 0 && result == 0) result = tenderResult;
+             }
+	             
+             List<DemandOrderDetails> fileList = new ArrayList<DemandOrderDetails>();
+			
+			if(flag!=null &&   flag.equalsIgnoreCase("order")) {
+			 
+			 String[] orderNo=req.getParameterValues("orderno");
+             String[] orderDate=req.getParameterValues("orderdate");
+             String[] orderCost=req.getParameterValues("ordercost");
+             String[] dpDate=req.getParameterValues("dpdate");
+             String[] itemFor=req.getParameterValues("itemfor");
+             String[] vendorName=req.getParameterValues("vendor");
+ 			
+             for(int i=0;i<orderNo.length;i++) {
+            	 DemandOrderDetails pfts = new DemandOrderDetails();
+            	 pfts.setOrderNo(orderNo[i]);
+            	 pfts.setOrderDate(new java.sql.Date(inputFormat.parse(orderDate[i]).getTime()).toString());
+            	 pfts.setDpDate(new java.sql.Date(inputFormat.parse(dpDate[i]).getTime()).toString());
+            	 pfts.setOrderCost(Double.parseDouble(orderCost[i]));
+            	 pfts.setItemFor(itemFor[i]);
+            	 pfts.setVendorName(vendorName[i]);
+            	 pfts.setIsPresent("N");
+            	 fileList.add(pfts);
+             }
+             
+             result=service.updateCostOnDemand(fileList, fileId, UserId);
+			}
 			
 			if(result>0) {
 				redir.addAttribute("result","Demand Updated Successfully");
@@ -401,7 +433,7 @@ public class PFTSController {
 			
              String projectId=req.getParameter("projectId");
              String fileId=req.getParameter("fileId");
-             String demandNo=req.getParameter("demandNo");	  
+             String demandNo=req.getParameter("demandNo");	  	
          	String token=(String)ses.getAttribute("token");
         	String auToken = "Bearer "+token;
              redir.addFlashAttribute("projectid",projectId);
@@ -430,7 +462,7 @@ public class PFTSController {
 //    					} catch (JsonProcessingException e) {
 //    						redir.addAttribute("resultfail","Order not placed in IBAS");
 //    						return  "redirect:/ProcurementStatus.htm";
-//    					}
+///    					}
 //    				}
     				
     				try {
@@ -654,7 +686,7 @@ public class PFTSController {
 				}
 			}
 			
-	// ********************************************************** Eniv End ***********************************************
+		// ********************************************************** Eniv End ***********************************************
 			
 		@RequestMapping(value = "getFileViewList.htm", method = RequestMethod.GET)
 		public @ResponseBody String getFileViewList(HttpServletRequest request, HttpSession ses) throws Exception
@@ -714,7 +746,8 @@ public class PFTSController {
 				String demanddate = req.getParameter("demanddate");
 				String estimatedcost = req.getParameter("estimatedcost");
 				String itemname = req.getParameter("itemname");
-				String demandType = req.getParameter("demandType");
+				String tenderType = req.getParameter("tenderType");
+
 					
 				List<Object[]> projectlist=service.LoginProjectDetailsList(EmpId,Logintype,LabCode);
 				
@@ -733,11 +766,18 @@ public class PFTSController {
 					return redirectWithError(redir, "AddManualDemand.htm", "'Item Name' should not contain HTML Tags");
 				}
 				
+				if(tenderType == null || tenderType.trim().isEmpty()) {
+					redir.addAttribute("projectId",ProjectId);
+					return redirectWithError(redir, "AddManualDemand.htm", "'Tender Type' is required");
+				}
+
 				
 				
 				 PFTSFile pf = new PFTSFile();
 				 
-				 pf.setDemandType(demandType);
+				 pf.setDemandType("M");
+				 pf.setTenderType(tenderType);
+
 				 pf.setProjectId(Long.parseLong(ProjectId));
 				 pf.setDemandNo(demandNo);
 				 pf.setDemandDate(new java.sql.Date(inputFormat.parse(demanddate).getTime()));
@@ -783,6 +823,9 @@ public class PFTSController {
 	             req.setAttribute("fileViewList",service.getpftsFileViewList(fileId));
 	             req.setAttribute("OrderLists", service.getOrderDetailsAjax(fileId));
 	 		     req.setAttribute("pftsStageList", service.getpftsStageList());
+
+	 		     //DLRL Changes
+	 		     req.setAttribute("PftsStageDates", service.getPftsStageDates(fileId));
 				return  "pfts/UpdateManualDemand";
 			}
 			catch (Exception e) {
@@ -813,7 +856,8 @@ public class PFTSController {
 	             String fileId=req.getParameter("fileId");
 	             String remarks=req.getParameter("procRemarks");
 	             String flag=req.getParameter("flag");
-	             
+	             String tenderType=req.getParameter("tenderType");
+
 	             if(InputValidator.isContainsHTMLTags(remarks)) {
 	            	 
 	            	 redir.addAttribute("fileId", fileId);
@@ -822,38 +866,43 @@ public class PFTSController {
 	        
 	             long result=0l;
 	             result =service.upadteDemandFile(fileId,statusId,eventDate,remarks);
-	             
-	             List<DemandOrderDetails> fileList = new ArrayList<DemandOrderDetails>();
-	             
-	             if(flag!=null &&   flag.equalsIgnoreCase("order")) {
-	            	 
-	                 String[] orderNo=req.getParameterValues("orderno");
-		             String[] orderDate=req.getParameterValues("orderdate");
-		             String[] orderCost=req.getParameterValues("ordercost");
-		             String[] dpDate=req.getParameterValues("dpdate");
-		             String[] itemFor=req.getParameterValues("itemfor");
-		             String[] vendorName=req.getParameterValues("vendor");
-	     			
-		             for(int i=0;i<orderNo.length;i++) {
-		            	 DemandOrderDetails pfts = new DemandOrderDetails();
-		            	 pfts.setOrderNo(orderNo[i]);
-		            	 pfts.setOrderDate(new java.sql.Date(inputFormat.parse(orderDate[i]).getTime()).toString());
-		            	 pfts.setDpDate(new java.sql.Date(inputFormat.parse(dpDate[i]).getTime()).toString());
-		            	 pfts.setOrderCost(Double.parseDouble(orderCost[i]));
-		            	 pfts.setItemFor(itemFor[i]);
-		            	 pfts.setVendorName(vendorName[i]);
-		            	 pfts.setIsPresent("N");
-		            	 fileList.add(pfts);
-		             }
-		             
-		             result=service.updateCostOnDemand(fileList, fileId, UserId);
+
+	             if(tenderType != null && !tenderType.trim().isEmpty()) {
+	             	long tenderResult = service.updateTenderType(fileId, tenderType.trim(), UserId);
+	             	if(tenderResult > 0 && result == 0) result = tenderResult;
 	             }
 	             
-	             if(result>0) {
-	     				redir.addAttribute("result","Demand Updated Successfully");
-	     			}else {
-	     				redir.addAttribute("resultfail","Something went worng");
-	     			}
+             List<DemandOrderDetails> fileList = new ArrayList<DemandOrderDetails>();
+			
+			if(flag!=null &&   flag.equalsIgnoreCase("order")) {
+			 
+			 String[] orderNo=req.getParameterValues("orderno");
+             String[] orderDate=req.getParameterValues("orderdate");
+             String[] orderCost=req.getParameterValues("ordercost");
+             String[] dpDate=req.getParameterValues("dpdate");
+             String[] itemFor=req.getParameterValues("itemfor");
+             String[] vendorName=req.getParameterValues("vendor");
+ 			
+             for(int i=0;i<orderNo.length;i++) {
+            	 DemandOrderDetails pfts = new DemandOrderDetails();
+            	 pfts.setOrderNo(orderNo[i]);
+            	 pfts.setOrderDate(new java.sql.Date(inputFormat.parse(orderDate[i]).getTime()).toString());
+            	 pfts.setDpDate(new java.sql.Date(inputFormat.parse(dpDate[i]).getTime()).toString());
+            	 pfts.setOrderCost(Double.parseDouble(orderCost[i]));
+            	 pfts.setItemFor(itemFor[i]);
+            	 pfts.setVendorName(vendorName[i]);
+            	 pfts.setIsPresent("N");
+            	 fileList.add(pfts);
+             }
+             
+             result=service.updateCostOnDemand(fileList, fileId, UserId);
+			}
+			
+			if(result>0) {
+				redir.addAttribute("result","Demand Updated Successfully");
+			}else {
+				redir.addAttribute("resultfail","Something went worng");
+			}
 	             
 	             redir.addFlashAttribute("projectslist",projectlist);
 				 redir.addAttribute("projectid",projectId);
@@ -960,26 +1009,24 @@ public class PFTSController {
 			logger.info(new Date() +"Inside manualDemandEditSubmit.htm "+UserId);
 			
 			try {
+				List<Object[]> projectlist=service.LoginProjectDetailsList(EmpId,Logintype,LabCode);
+				
 				String fileId=req.getParameter("procfileId");
 				String ProjectId = req.getParameter("ProjectId");
 				String demandNo = req.getParameter("demandno");
 				String demanddate = req.getParameter("demanddate");
 				String estimatedcost = req.getParameter("estimatedcost");
 				String itemname = req.getParameter("itemname");
-				
-				if(InputValidator.isContainsHTMLTags(itemname)) {
-					return redirectWithError(redir, "ProcurementStatus.htm", "'Item Name' should not contains HTML tags");
-				}
-				
-				
-				List<Object[]> projectlist=service.LoginProjectDetailsList(EmpId,Logintype,LabCode);
-				
+				String tenderType = req.getParameter("tenderType");
+
 				  PFTSFileDto pftsDto = new PFTSFileDto();
 				  pftsDto.setPftsFileId(Long.parseLong(fileId));
 				  pftsDto.setDemandNo(demandNo);
 				  pftsDto.setDemandDate(new java.sql.Date(inputFormat.parse(demanddate).getTime()));
 				  pftsDto.setItemNomenclature(itemname);
 				  pftsDto.setEstimatedCost(Double.parseDouble(estimatedcost));
+				  pftsDto.setTenderType(tenderType);
+
 				  pftsDto.setModifiedBy(UserId);
 				  pftsDto.setModifiedDate(sdf.format(new Date()));
 				
@@ -1110,7 +1157,7 @@ public class PFTSController {
 //							InputStream fileData = filePart.getInputStream();
 //							
 //						Long count =0l;
-//							Workbook workbook = new XSSFWorkbook(fileData);
+//							Workbook workbook = new XSSFWorkbook();
 //							Sheet sheet  = workbook.getSheetAt(0);
 //							int rowCount=sheet.getLastRowNum()-sheet.getFirstRowNum(); 
 //						
@@ -1350,12 +1397,11 @@ public class PFTSController {
 		    redir.addAttribute("projectid", projectid);
 		    return "redirect:/ProcurementStatus.htm";
 		}
-
 		
 		
 		
 		
-		@RequestMapping(value="addProcurementMilestone.htm" ,method = {RequestMethod.POST,RequestMethod.GET})
+		@RequestMapping(value = "addProcurementMilestone.htm" ,method = {RequestMethod.POST,RequestMethod.GET})
 		public String addProcurementMilestone (RedirectAttributes redir,HttpServletRequest req ,HttpServletResponse res ,HttpSession ses) throws Exception {
 		
 			String UserId = (String) ses.getAttribute("Username");
@@ -1799,9 +1845,9 @@ public class PFTSController {
 		String Logintype= (String)ses.getAttribute("LoginType");
 		String LabCode = (String)ses.getAttribute("labcode");
 		
-		logger.info(new Date() + "Inside PmmgPmsDmdDetails.htm " + UserId);
+	 logger.info(new Date() + "Inside PmmgPmsDmdDetails.htm " + UserId);
 		try {
-			String projectImmsCd = req.getParameter("projectImmsCd");
+		 String projectImmsCd = req.getParameter("projectImmsCd");
 			List<Object[]> projectList = projectservice.LoginProjectDetailsList(EmpId, Logintype, LabCode);
 			
 			if(projectList.isEmpty()) {
@@ -1820,10 +1866,26 @@ public class PFTSController {
 			req.setAttribute("projectList", projectList);
 			return "pfts/PmmgPmsDmdDetails";
 		} catch (Exception e) {
-			e.printStackTrace();
-			logger.error(new Date() + " Inside PmmgPmsDmdDetails.htm " + UserId, e);
-			return "static/Error";
+		 e.printStackTrace();
+		 logger.error(new Date() + " Inside PmmgPmsDmdDetails.htm " + UserId, e);
+		 return "static/Error";
 		}
 	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 

@@ -30,6 +30,7 @@ import org.springframework.stereotype.Repository;
 import com.vts.pfms.committee.model.Committee;
 import com.vts.pfms.committee.model.CommitteeSchedule;
 import com.vts.pfms.committee.model.PfmsNotification;
+import com.vts.pfms.milestone.model.MilestoneActivityFutureProgress;
 import com.vts.pfms.milestone.model.MilestoneActivityLevelConfiguration;
 import com.vts.pfms.model.BriefingFinance;
 import com.vts.pfms.model.BriefingHeading;
@@ -73,7 +74,15 @@ public class PrintDaoImpl implements PrintDao {
 			+ "AND CASE WHEN a.ProjectId=0 THEN a.ProgrammeId IN (SELECT pp.programmeid FROM pfms_programme_projects pp WHERE pp.projectid =:projectid AND pp.IsActive=1) ELSE a.ProjectId =:projectid END\r\n"
 			+ "GROUP BY c.CommitteeShortName";
 	private static final String PROJECTATTRIBUTES="SELECT pm.project_code, pm.project_name, pm.project_description, pm.sanction_date, pm.objective, pm.deliverable, pm.pdc,   ROUND(pm.total_sanction_cost/100000,2) AS 'TotalSanctionCost',   ROUND(pm.sanction_cost_re/100000,2) AS 'SanctionCostRE', ROUND(pm.sanction_cost_fe/100000,2) AS 'SanctionCostFE', pm.work_center, pm.project_category,pc.classification,  pm.project_type AS 'projecttypeid',pt.project_type ,pma.lab_participating,pm.end_user,pm.scope,pm.unit_code  FROM project_master pm, pfms_security_classification pc, project_type pt , project_main pma  WHERE pm.project_category=pc.classification_id AND pm.project_type=pt.project_type_id AND pm.project_main_id=pma.project_main_id AND project_id=:projectid";
-	private static final String PROJECTDATADETAILS="SELECT ppd.projectdataid,ppd.projectid,ppd.filespath,ppd.systemconfigimgname,ppd.SystemSpecsFileName,ppd.ProductTreeImgName,ppd.PEARLImgName,ppd.CurrentStageId,ppd.RevisionNo,pps.projectstagecode,pps.projectstage,pps.stagecolor,pm.project_code,ppd.proclimit/100000  FROM pfms_project_data ppd, pfms_project_stage pps,project_master pm WHERE ppd.projectid=pm.project_id AND ppd.CurrentStageId=pps.projectstageid AND ppd.projectid=:projectid";
+	private static final String PROJECTDATADETAILS="""
+			SELECT ppd.projectdataid,ppd.projectid,ppd.filespath,ppd.systemconfigimgname,ppd.SystemSpecsFileName,ppd.ProductTreeImgName,ppd.PEARLImgName,ppd.CurrentStageId,
+			ppd.RevisionNo,pps.projectstagecode,pps.projectstage,pps.stagecolor,pm.project_code,ppd.proclimit/100000, ppd.CurrentProjectStage , ps.projectstagecode, ps.projectstage, ps.stagecolor
+			FROM pfms_project_data ppd
+			LEFT JOIN pfms_project_stage pps ON ppd.CurrentStageId=pps.projectstageid 
+			LEFT JOIN project_master pm ON ppd.projectid=pm.project_id 
+			LEFT JOIN pfms_project_stage ps ON ps.projectstageid = ppd.CurrentProjectStage
+			WHERE ppd.projectid=:projectid
+			""";
 	private static final String PROCUREMETSSTATUSLIST="SELECT f.PftsFileId, f.DemandNo, f.OrderNo, f.DemandDate, f.DpDate, ROUND(f.EstimatedCost/100000,2) AS 'EstimatedCost',ROUND(f.OrderCost/100000, 2) AS 'OrderCost', f.PDRDate ,f.ItemNomenclature, s.PftsStatus, s.PftsStageName, f.Remarks,'' AS vendorname,f.PftsStatusId,f.PDC, f.IntegrationDate,f.spcdate   FROM pfts_file f, pfts_status s  WHERE f.ProjectId=:projectid AND f.isactive='1' AND f.EstimatedCost> (SELECT ppd.proclimit FROM pfms_project_data ppd WHERE ppd.ProjectId=f.ProjectId )   AND f.PftsStatusId=s.PftsStatusId AND f.PftsFileId NOT IN(SELECT PftsFileId FROM pfts_file_order) UNION SELECT f.PftsFileId, f.DemandNo, o.OrderNo, f.DemandDate, o.DpDate, ROUND(f.EstimatedCost/100000,2) AS 'EstimatedCost',ROUND(o.OrderCost/100000, 2) AS 'OrderCost', f.PDRDate ,f.ItemNomenclature, s.PftsStatus, s.PftsStageName, f.Remarks,o.vendorname,f.PftsStatusId,f.PDC, f.IntegrationDate,o.orderdate FROM pfts_file f, pfts_status s,pfts_file_order o  WHERE f.ProjectId=:projectid AND f.isactive='1' AND o.isactive='1' AND f.PftsFileId=o.PftsFileId  AND f.PftsStatusId=s.PftsStatusId AND o.OrderCost>(SELECT ppd.proclimit FROM pfms_project_data ppd WHERE ppd.ProjectId=f.ProjectId ) ORDER BY  DemandNo , PftsStatusId ASC";
 	private static final String RISKMATIRXDATA="SELECT pr.description, pr.severity, pr.probability, pr.mitigationplans, pr.revisionno,pr.projectid,pr.actionmainid , CONCAT(IFNULL(CONCAT(e.title,' '),''), e.emp_name) AS 'empname' ,ed.designation,asi.pdcorg, asi.pdc1,asi.pdc2,asi.revision, asi.actionno, am.actiondate,asi.actionstatus,asi.actionstatus AS 'actionflag',asi.enddate ,asi.progress,asi.progressremark,asi.progressdate,pr.impact,pr.RPN, pr.category, prt.riskcode,asi.actionassignid FROM pfms_risk pr, action_main am, employee e, employee_desig ed , action_assign asi ,pfms_risk_type prt WHERE prt.risktypeid=pr.risktypeid  AND pr.status='O' AND am.actionmainid=asi.actionmainid AND asi.actionmainid= pr.actionmainid AND asi.assignee = e.emp_id AND e.desig_id=ed.desig_id AND asi.assigneelabcode<>'@EXP' AND pr.projectid=:projectid AND pr.isactive=1 AND asi.IsActive=1 UNION SELECT pr.description, pr.severity, pr.probability, pr.mitigationplans, pr.revisionno,pr.projectid,pr.actionmainid ,CONCAT(IFNULL(CONCAT(e.title,' '),''), e.expertname) AS 'empname' ,'Expert' AS 'designation',asi.pdcorg, asi.pdc1,asi.pdc2,asi.revision, asi.actionno, am.actiondate,asi.actionstatus,asi.actionstatus AS 'actionflag',asi.enddate ,asi.progress,asi.progressremark,asi.progressdate,pr.impact,pr.RPN, pr.category, prt.riskcode,asi.actionassignid FROM pfms_risk pr, action_main am, expert e,  action_assign asi ,pfms_risk_type prt WHERE prt.risktypeid=pr.risktypeid  AND pr.status='O' AND am.actionmainid=asi.actionmainid AND asi.actionmainid= pr.actionmainid AND asi.assignee = e.Expertid AND asi.assigneelabcode='@EXP' AND   pr.projectid=:projectid AND pr.IsActive=1 AND asi.IsActive=1";
 	private static final String LASTPMRCDECISIONS="SELECT cs.pmrcdecisions,cs.scheduleid,cs.scheduledate FROM committee_schedule cs ,committee_meeting_status cms  WHERE cs.committeeid=:committeeid AND cs.isactive=1 AND cs.projectid=:projectid AND cs.scheduleflag=cms.meetingstatus AND cms.meetingstatusid>=7 ORDER BY cs.scheduledate DESC LIMIT 1";
@@ -1847,6 +1856,94 @@ public class PrintDaoImpl implements PrintDao {
 				}catch (Exception e) {
 					e.printStackTrace();
 					return 0;	
+				}
+			}
+
+			private static final String LASTMEETINGCREATEDPMG = """
+					SELECT cs.scheduleid, cs.meetingid,cs.scheduledate,cs.schedulestarttime,cs.scheduleflag, cs.MeetingVenue  
+					FROM committee_schedule cs, committee_meeting_status  cms WHERE cs.isactive=1 AND cms.meetingstatus=cs.scheduleflag 
+					AND cs.committeeid=:committeeId AND cs.ProgrammeId = :programmeId
+					ORDER BY cs.scheduledate DESC , cs.schedulestarttime DESC LIMIT 1
+					""";
+			@Override
+			public Object[] getLastMeetingCreatedForProgramme(String programmeId,String committeeId) throws Exception {
+				try {
+					Query query = manager.createNativeQuery(LASTMEETINGCREATEDPMG);
+					query.setParameter("programmeId", programmeId);			
+					query.setParameter("committeeId", committeeId);			
+					return (Object[])query.getSingleResult();
+				}catch (Exception e) {
+					e.printStackTrace();
+					return null;
+				}
+			}
+
+			@Override
+			public long saveFutureProgressForMilestone(MilestoneActivityFutureProgress progress) throws Exception {
+				if (progress.getMilestoneActivityFutureProgressId() == null) {
+				    manager.persist(progress);
+				} else {
+				    progress = manager.merge(progress);
+				}
+				manager.flush();
+				return progress.getMilestoneActivityFutureProgressId();
+			}
+
+			@Override
+			public MilestoneActivityFutureProgress findByScheduleIdAndMilestoneAcitivityId(Long scheduleId, Long milestoneActivityId) throws Exception {
+			    List<MilestoneActivityFutureProgress> list = manager.createQuery(
+			              "SELECT p FROM MilestoneActivityFutureProgress p "
+			            + "WHERE p.scheduleId = :sid "
+			            + "AND p.milestoneActivityId = :mid "
+			            + "AND p.isActive = 1 "
+			            + "ORDER BY p.milestoneActivityFutureProgressId DESC",
+			            MilestoneActivityFutureProgress.class)
+			        .setParameter("sid", scheduleId)
+			        .setParameter("mid", milestoneActivityId)
+			        .setMaxResults(1)
+			        .getResultList();
+
+			    return list.isEmpty() ? null : list.get(0);
+			}
+
+			@Override
+			public List<MilestoneActivityFutureProgress> findByScheduleId(Long scheduleId) throws Exception {
+			    return manager.createQuery(
+			            "SELECT p FROM MilestoneActivityFutureProgress p WHERE p.scheduleId = :sid AND p.isActive = 1",
+			            MilestoneActivityFutureProgress.class)
+			        .setParameter("sid", scheduleId)
+			        .getResultList();
+			}
+
+			@Override
+			public Committee findByCommitteeCode(String committeeShortName) throws Exception {
+				try {
+			        return manager.createQuery(
+			                "SELECT p FROM Committee p WHERE p.CommitteeShortName = :sid AND p.IsActive = 1",
+			                Committee.class)
+			            .setParameter("sid", committeeShortName)
+			            .setMaxResults(1)
+			            .getSingleResult();
+			    } catch (NoResultException e) {
+			        return null;
+			    }
+			}
+
+			private static final String PROCUREMENTDETAILS = """
+						SELECT f.DemandNo, f.DemandDate, f.EstimatedCost, f.ItemNomenclature, f.EPCdate, f.TecDate, f.TpcDate, f.OrderDate, f.OrderCost, f.IntegrationDate, s.PftsStageName, f.remarks, f.TenderType, f.TenderDate
+						FROM pfts_file f 
+						LEFT JOIN pfts_status s ON s.PftsStatusId = f.PftsStatusId AND f.IsActive = 1
+						WHERE f.ProjectId = :proid;
+					""";
+			@Override
+			public List<Object[]> getProcurementDetails(String proid) throws Exception {
+				try {
+					Query query = manager.createNativeQuery(PROCUREMENTDETAILS);
+					query.setParameter("proid", proid);			
+					return (List<Object[]>)query.getResultList();
+				}catch (Exception e) {
+					e.printStackTrace();
+					return List.of();
 				}
 			}
 	}

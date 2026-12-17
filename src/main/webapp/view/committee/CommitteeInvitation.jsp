@@ -352,7 +352,7 @@
 								</table>
 												
 							</div>
-							<%if(repInvitationList != null || !repInvitationList.isEmpty()){ %>
+							<%if(repInvitationList != null && !repInvitationList.isEmpty()){ %>
 							<div class="col-md-2">	</div><div class="col-md-4">
 						    <h5>Representatives</h5>
 						    <hr class="pb-10px">
@@ -368,7 +368,7 @@
 						            String repType = item[3] != null ? item[3].toString() : "";
 						
 						            if (!membertypes.contains(repType)) {
-						                String invitationId = item[0] != null ? item[0].toString() : "";
+						                String invitationId = item[1] != null ? item[1].toString() : "";
 						                String empName = item[8] != null ? item[8].toString().trim() : "";
 						                String labCode = item[13] != null ? item[13].toString().trim() : "";
 						                String repCode = repType;
@@ -398,18 +398,26 @@
 						                    </td>
 						
 						                    <!-- Action Cell -->
-						                    <td class="text-end" style="width: 60px;">
-						                        <% if (needsAction) { %>
-						                            <button class="btn btn-sm btn-icon btn-outline-secondary editRepBtn" 
-						                                    type="button" 
-						                                    title="Add Representative"
-						                                    data-repcode="<%= repCode %>">
-						                                <img src="view/images/edit.png" alt="Edit" width="16" height="16">
-						                            </button>
-						                        <% }else{						                        	
-						                        	repAdded++;
-						                        }%>
-						                    </td>
+											<td class="text-end" style="width: 60px;">
+											    <% if (needsAction) { %>
+											        <button class="btn btn-sm btn-icon btn-outline-secondary editRepBtn"
+											                type="button" title="Add Representative"
+											                data-repcode="<%= repCode %>"
+											                data-invitationid=""
+											                data-mode="add">
+											            <img src="view/images/edit.png" alt="Add" width="16" height="16">
+											        </button>
+											    <% } else {
+											           repAdded++; %>
+											        <button class="btn btn-sm btn-icon btn-outline-primary editRepBtn"
+											                type="button" title="Change Representative"
+											                data-repcode="<%= repCode %>"
+											                data-invitationid="<%= invitationId %>"
+											                data-mode="edit">
+											            <img src="view/images/edit.png" alt="Edit" width="16" height="16">
+											        </button>
+											    <% } %>
+											</td>
 						                </tr>
 						    <% 
 						                repcount++;
@@ -466,13 +474,16 @@
 					  <div class="modal-dialog modal-lg" role="document">
 					    <div class="modal-content">
 					      <div class="modal-header">
-					        <h5 class="modal-title">Add Representative</h5>
+					        <h5 class="modal-title" id="repModalTitle">Add Representative</h5>
 					        <button type="button" class="close" data-dismiss="modal">&times;</button>
 					      </div>
 					      <div class="modal-body">
 					        <input type="hidden" id="repCode" />
 					        <input type="hidden" id="parentInvitationId" />
-					        
+					        <div class="form-group" id="currentRepDiv" style="display:none;">
+							  <label>Current Representative</label>
+							  <div id="currentRepDisplay" class="font-weight-bold"></div>
+							</div>
 					        <!-- Member Type Selector -->
 					        <div class="form-group">
 					          <label>Select Member Type</label>
@@ -565,21 +576,31 @@ var expertEmployeesList = [
     } %>
 ];
 
-// 2. Open Modal Event
+//2. Open Modal Event (add or edit)
 $(document).on('click', '.editRepBtn', function () {
-    var repCode = $(this).data('repcode');
-    $('#repCode').val(repCode);
-    
-    var memberName = $('#repName' + repCode).data('memberName');
-    $('#currentRepDisplay').text(memberName || "N/A");
+  var repCode = $(this).data('repcode');
+  var invitationId = $(this).data('invitationid') || '';
+  var mode = $(this).data('mode');
 
-    // Reset Form Fields
-    $('#repMemberTypeSelect').val('').change();
-    $('#repLabSelect').val('');
-    $('#modalLabSelectionDiv').hide();
-    $('#newRepSelect').html('<option value="">-- Select Employee --</option>');
-    
-    $('#changeRepsModal').modal('show');
+  $('#repCode').val(repCode);
+  $('#parentInvitationId').val(invitationId);
+
+  if (mode === 'edit') {
+      $('#repModalTitle').text('Change Representative');
+      $('#currentRepDisplay').text($('#repName' + repCode).data('memberName') || 'N/A');
+      $('#currentRepDiv').show();
+  } else {
+      $('#repModalTitle').text('Add Representative');
+      $('#currentRepDiv').hide();
+  }
+
+  // Reset form fields
+  $('#repMemberTypeSelect').val('').change();
+  $('#repLabSelect').val('');
+  $('#modalLabSelectionDiv').hide();
+  $('#newRepSelect').html('<option value="">-- Select Employee --</option>');
+
+  $('#changeRepsModal').modal('show');
 });
 
 // 3. Handle Member Type Change
@@ -651,23 +672,24 @@ $('#repLabSelect').on('change', function() {
     }
 });
 
+
 // 5. Dynamic Form Submit
 $('#saveRepChangeBtn').on('click', function () {
     var repCode = $('#repCode').val();
+    var invitationId = $('#parentInvitationId').val();
+    var isEdit = invitationId !== '';
     var selected = $('#newRepSelect').val();
-    
-    if (!selected) { 
-        alert('Please select a representative'); 
-        return; 
-    }
+
+    if (!selected) { alert('Please select a representative'); return; }
 
     var parts = selected.split('|');
-    
-    if(!confirm("Are you sure you want to Add the representative?")) return;
-    
+
+    if (!confirm(isEdit ? "Are you sure you want to change the representative?"
+                        : "Are you sure you want to add the representative?")) return;
+
     var form = document.createElement("form");
     form.method = "POST";
-    form.action = "AddRepresentative.htm";
+    form.action = isEdit ? "EditRepresentative.htm" : "AddRepresentative.htm";
 
     function addField(name, value) {
         var input = document.createElement("input");
@@ -678,6 +700,7 @@ $('#saveRepChangeBtn').on('click', function () {
     }
 
     addField("repCode", repCode);
+    if (isEdit) addField("invitationId", invitationId);
     addField("newEmpNo", parts[0]);
     addField("newLabCode", parts[1]);
     addField("designationId", parts[2]);

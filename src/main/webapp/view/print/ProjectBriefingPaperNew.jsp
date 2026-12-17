@@ -22,6 +22,7 @@
 <%@page import="java.math.BigDecimal"%> 
 <%@page import="com.ibm.icu.text.DecimalFormat"%>
 <%@page import="com.vts.pfms.NFormatConvertion"%>
+<%@page import="com.vts.pfms.milestone.model.MilestoneActivityFutureProgress"%>
 <%@ page language="java" contentType="text/html; charset=ISO-8859-1"
     pageEncoding="ISO-8859-1" import="java.util.*,com.vts.*,java.text.SimpleDateFormat,java.time.LocalDate"%>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
@@ -45,6 +46,16 @@
 <spring:url value="/resources/css/action/actionCommon.css" var="actionCommon" />
 <link href="${actionCommon}" rel="stylesheet" />
 <title>Briefing </title>
+<style>
+	/* Point 10 : group wise action plan table */
+	.ap-scroll { width: 100%; overflow-x: auto; }
+	.ap-table { width: 100%; min-width: 1500px; }
+	.ap-table th { text-align: center; vertical-align: middle; }
+	.ap-table input.ap-input, .ap-table select.ap-input { display: none; margin: auto; }
+	.ap-table .ap-num { width: 90px; }
+	.ap-table .ap-text { width: 180px; }
+	.ap-table .ap-date { width: 150px; }
+</style>
 
 
 
@@ -133,6 +144,15 @@ String thankYouImg = (String)request.getAttribute("thankYouImg");
 String IsIbasConnected=(String)request.getAttribute("IsIbasConnected");
 String isCCS = (String)request.getAttribute("isCCS");
 String labcode = (String) session.getAttribute("labcode");
+
+Map<Long, MilestoneActivityFutureProgress> futureMap = (Map<Long, MilestoneActivityFutureProgress>) request.getAttribute("futureMap");
+
+if (futureMap == null) futureMap = new HashMap<>();
+//boolean isDLRL = "DLRL".equalsIgnoreCase(labcode);
+boolean isDLRL = true;
+
+
+
 %>
 	<% String ses = (String) request.getParameter("result"); 
        String ses1 = (String) request.getParameter("resultfail");
@@ -2114,7 +2134,7 @@ String labcode = (String) session.getAttribute("labcode");
 <!--  ---------------------------------------------------------------------------------------------------------------------------------------------  -->						
 				 	
 						<details>
-   						<summary role="button" tabindex="0"><b>9. Overall Financial Status  <i class="text-underline">(&#8377; Lakhs)</i> </b> </summary>
+   						<summary role="button" tabindex="0"><b>9. Overall Financial Status  <i class="text-underline">(&#8377; <%if("DLRL".equalsIgnoreCase(labcode)){ %>Lakhs<%}else {%>Crore<%} %>)</i> </b> </summary>
    						
 											  	<div class="content">
 						  	<%for(int z=0;z<projectidlist.size();z++){ 
@@ -2129,7 +2149,15 @@ String labcode = (String) session.getAttribute("labcode");
 								</div>	
 							<%} %>	
 						  	
-						  	<br>				 
+						  	<br>	
+						  	
+							<%if("DLRL".equalsIgnoreCase(labcode)){ %>
+								<!-- Heads of Expenditure : Excel upload and table -->
+								<jsp:include page="ExpenditureHeadTable.jsp">
+									<jsp:param name="projectId" value="<%=ProjectDetail.get(z)[0].toString()%>" />
+								</jsp:include>
+							<%}else { %>
+  			 
 						  	<table  class="subtables width1100" >
 						  	    <thead>
 		                           <tr>
@@ -2307,8 +2335,8 @@ String labcode = (String) session.getAttribute("labcode");
 			     </tbody>
 			     <% } %>
 			</table>  	
-  
-  
+
+  							<%} %>
 							<%} %>
 							
 							</div> 	
@@ -2319,13 +2347,14 @@ String labcode = (String) session.getAttribute("labcode");
 						
 					<details>
 						<%if(committee.getCommitteeShortName().trim().equalsIgnoreCase("EB")){ %>
-   							<summary role="button" class="no-arrow" tabindex="0"><b>10. Action Plan for Next Six months </b>    </summary>
+   							<summary role="button" class=" arrow" tabindex="0"><b>10. Action Plan for Next Six months </b>    </summary>
 						<%}else { %>
-							<summary role="button" class="no-arrow" tabindex="0"><b>10. Action Plan for Next Three months </b>    </summary>
+							<summary role="button" class=" arrow" tabindex="0"><b>10. Action Plan for Next Three months </b>    </summary>
 						<%} %>
 						
-						<%-- <div class="content">
-						<%for(int z=0;z<1;z++){ %>
+						<div class="content">
+						<%if(nextMeetVenue!=null && nextMeetVenue[0]!=null){%>
+						<%for(int z=0;z<1;z++){ %> 
 							<%if(ProjectDetail.size()>1){ %>
 								<div>
 									<b>Project : <%=ProjectDetail.get(z)[1] %> 	<%if(z!=0){ %>(SUB)<%} %>	</b>
@@ -2333,12 +2362,14 @@ String labcode = (String) session.getAttribute("labcode");
 							<%} %>
 					
 					
-				<table class="subtables table-subtables">
+				<% boolean showNewPlan = "DLRL".equalsIgnoreCase(labcode);   // group wise table only for DLRL %>
+				<div class="<%=showNewPlan ? "ap-scroll" : ""%>">
+				<table class="subtables table-subtables <%=showNewPlan ? "ap-table" : ""%>">
 				
 				
 						<thead>
 							<tr>
-								<td colspan="9" class="border-0">
+								<td colspan="<%=showNewPlan ? 16 : 9%>" class="border-0">
 									<p class="font-size10 text-center"> 
 									<span class="notassign">NA</span> : Not Assigned &nbsp;
 									<span class="assigned">AA</span> : Activity Assigned &nbsp;
@@ -2354,6 +2385,40 @@ String labcode = (String) session.getAttribute("labcode");
 								</td>									
 							</tr>
 							
+							<%if(showNewPlan){ %>
+							<!-- Group headers -->
+							<tr>
+								<th class="width15 text-center" rowspan="2">SN</th>
+								<th class="width20" rowspan="2">MS</th>
+								<th class="width50" rowspan="2">L</th>
+								<th colspan="4">As per Project Proposal / SoC</th>
+								<%if(!session.getAttribute("labcode").toString().equalsIgnoreCase("ADE")) {%>
+								<th class="width210" rowspan="2">Responsibility </th>
+								<%} %>
+								<th colspan="3">Actual Progress as on Date</th>
+								<th colspan="2">Future Action Plan</th>
+								<th colspan="2">Impact on Project PDC</th>
+								<th class="width220" rowspan="2">Remarks</th>
+							</tr>
+							
+							<!-- Sub headers -->
+							<tr>
+								<th class="width275">Technical Milestone</th>
+								<th class="width120">Start Date</th>
+								<th class="width110">Milestone Completion Date (PDC)</th>
+								<th class="width110">Financial Outlay<br>(&#8377; in Cr.)</th>
+								
+								<th class="width110">Percentage Completion of Technical Milestone</th>
+								<th class="width50 padding-right5">Status(DD)</th>
+								<th class="width110">Financial Outlay<br>(&#8377; in Cr.)</th>
+								
+								<th class="width110">Expected Date of Completion</th>
+								<th class="width210">Action Plan</th>
+								
+								<th class="width50">Yes/No</th>
+								<th class="width110">Overall Delay in Months</th>
+							</tr>
+							<%}else{ %>
 							<tr>
 									<th class="width15 text-center">SN</th>
 									<th class="width20">MS</th>
@@ -2365,12 +2430,11 @@ String labcode = (String) session.getAttribute("labcode");
 									<%if(!session.getAttribute("labcode").toString().equalsIgnoreCase("ADE")) {%>
 									<th class="width210">Responsibility </th>
 									<%} %>
-									<%if(!session.getAttribute("labcode").toString().equalsIgnoreCase("DLRL")) {%>
 									<th class="width50">Progress </th>
-									<%} %>
-					                <th class="width50 padding-right5">Status(DD)</th>
+									<th class="width50 padding-right5">Status(DD)</th>
 					                <th class="width220">Remarks</th>
 								</tr>
+							<%} %>
 							</thead>
 							<tbody>
 								<%if(actionplanthreemonths.get(z).size()>0){ 
@@ -2381,11 +2445,45 @@ String labcode = (String) session.getAttribute("labcode");
 									int countD=1;
 									int countE=1;
 									%>
-									<%int serialno=1; for(Object[] obj:actionplanthreemonths.get(z)){
+									<% int serialno=1; for(Object[] obj : actionplanthreemonths.get(z)) {
+										    int lvl = Integer.parseInt(obj[26].toString());
+										    if (lvl <= Integer.parseInt(levelid)) {
 										
-										if(Integer.parseInt(obj[26].toString())<= Integer.parseInt(levelid) ){
+										        // activity id column depends on the level (0..5 -> obj[1]..obj[6])
+										        int[] idCols = {1, 2, 3, 4, 5, 6};
+										        Object idObj = obj[idCols[lvl]];
+										        long milActId = idObj != null ? Long.parseLong(idObj.toString()) : 0;
+										
+										        MilestoneActivityFutureProgress fp = milActId > 0 ? futureMap.get(milActId) : null;
+										        Long futureId = fp != null ? fp.getMilestoneActivityFutureProgressId() : null;
+										
+										        int currentProgress = obj[16] != null ? Integer.parseInt(obj[16].toString()) : 0;
+										        int savedProgress   = (fp != null && fp.getProgress() != null) ? fp.getProgress().intValue() : currentProgress;
+										        int shownProgressInt = Math.max(savedProgress, currentProgress);   // never below the current %
+										        String shownProgress = String.valueOf(shownProgressInt);
+										
+										        String shownRemarks = (fp != null && fp.getRemarks() != null) ? fp.getRemarks()
+										                            : (obj[28] != null ? obj[28].toString() : "");
+										
+										        // new fields can be filled for every milestone, including completed ones
+										        // other labs : edit only pending milestones, same as before
+										        boolean canEdit = isDLRL && milActId > 0 && (showNewPlan || currentProgress < 100);
+										        // progress, remarks and future action plan only for pending milestones
+										        boolean editable = canEdit && currentProgress < 100;
+
+										        // new values from futureMap (blank if there is no saved record)
+										        LocalDate expectedDate = fp != null ? fp.getExpectedDate() : null;
+										        String expectedDateValue = expectedDate != null ? expectedDate.toString() : "";     // yyyy-MM-dd for the date input
+										        String shownExpectedDate = currentProgress < 100 && expectedDate != null ? sdf.format(sdf1.parse(expectedDateValue)) : "-";
+										        String shownProposed = fp != null && fp.getProposedOutlay() != null ? fp.getProposedOutlay().stripTrailingZeros().toPlainString() : "";
+										        String shownActual   = fp != null && fp.getActualOutlay() != null ? fp.getActualOutlay().stripTrailingZeros().toPlainString() : "";
+										        String shownPlan     = fp != null && fp.getActionPlan() != null ? fp.getActionPlan() : "";
+										        String shownImpact   = fp != null && fp.getPdcImpact() != null ? fp.getPdcImpact() : "";
+										        String shownDelay    = fp != null && fp.getDelayMonths() != null ? fp.getDelayMonths().toString() : "";
+										        String impactText    = "Y".equals(shownImpact) ? "Yes" : "N".equals(shownImpact) ? "No" : "-";
+										        String delayText     = "Y".equals(shownImpact) && !shownDelay.isEmpty() ? shownDelay
+										                             : "N".equals(shownImpact) && currentProgress < 100 ? "Nil" : "-";
 										%>
-										
 										<tr>
 											<td class="text-center"><%=serialno %></td>
 											<td class="text-center">M<%=obj[22] %></td>
@@ -2456,12 +2554,32 @@ String labcode = (String) session.getAttribute("labcode");
 												
 											
 											</td>
+											<%if(showNewPlan){ %>
+											<!-- Financial Outlay : As per Project Proposal / SoC -->
+											<td class="text-center">
+											  <span id="finPropSpan_<%=milActId%>"><%=shownProposed.isEmpty() ? "-" : shownProposed%></span>
+											  <% if (canEdit) { %>
+											    <input type="number" id="finPropInput_<%=milActId%>" class="form-control ap-input ap-num"
+											           min="0" step="0.01" data-orig="<%=shownProposed%>" value="<%=shownProposed%>">
+											  <% } %>
+											</td>
+											<%} %>
 											<%if(!session.getAttribute("labcode").toString().equalsIgnoreCase("ADE")) {%>											
 											<td ><%=obj[24] %>, <%=obj[25] %></td>
 											<%} %>
-											<%if(!session.getAttribute("labcode").toString().equalsIgnoreCase("DLRL")) {%>
-											<td class="text-center"><%=obj[16] %>%</td>	
-											<%} %>
+											<%-- <td class="text-center"><%=obj[16] %>%</td>	 --%>											
+											<td class="text-center">
+											  <% if (editable) { %>
+											    <span id="progSpan_<%=milActId%>"><%=shownProgress%>%</span>
+											    <input type="number" id="progInput_<%=milActId%>" class="form-control"
+											           min="<%=currentProgress%>" max="100"
+											           data-min="<%=currentProgress%>" data-orig="<%=shownProgress%>"
+											           value="<%=shownProgress%>" style="display:none;width:70px;margin:auto;">
+											  <% } else { %>
+											    <%=obj[16]%>%
+											  <% } %>
+											</td>
+											
 											<% 
 												LocalDate StartDate = LocalDate.parse(obj[7].toString());
 												LocalDate EndDate = LocalDate.parse(obj[8].toString());
@@ -2491,9 +2609,63 @@ String labcode = (String) session.getAttribute("labcode");
 											
 											</td>
 
+											<%if(showNewPlan){ %>
+											<!-- Financial Outlay : Actual Progress as on Date -->
+											<td class="text-center">
+											  <span id="finActSpan_<%=milActId%>"><%=shownActual.isEmpty() ? "-" : shownActual%></span>
+											  <% if (canEdit) { %>
+											    <input type="number" id="finActInput_<%=milActId%>" class="form-control ap-input ap-num"
+											           min="0" step="0.01" data-orig="<%=shownActual%>" value="<%=shownActual%>">
+											  <% } %>
+											</td>
 
+											<!-- Future Action Plan : Expected Date of Completion (from futureMap) -->
+											<td class="text-center">
+											  <span id="expSpan_<%=milActId%>"><%=shownExpectedDate%></span>
+											  <% if (editable) { %>
+											    <input type="date" id="expInput_<%=milActId%>" class="form-control ap-input ap-date"
+											           data-orig="<%=expectedDateValue%>" value="<%=expectedDateValue%>">
+											  <% } %>
+											</td>
+
+											<!-- Future Action Plan : Action Plan -->
 											<td>
-											    // Commented Code 
+											  <span id="planSpan_<%=milActId%>"><%=currentProgress >= 100 || shownPlan.isEmpty() ? "-" : StringEscapeUtils.escapeHtml4(shownPlan)%></span>
+											  <% if (editable) { %>
+											    <input type="text" id="planInput_<%=milActId%>" class="form-control ap-input ap-text" maxlength="500"
+											           data-orig="<%=StringEscapeUtils.escapeHtml4(shownPlan)%>"
+											           value="<%=StringEscapeUtils.escapeHtml4(shownPlan)%>">
+											  <% } %>
+											</td>
+
+											<!-- Impact on Project PDC : Yes/No -->
+											<td class="text-center">
+											  <span id="impactSpan_<%=milActId%>"><%=impactText%></span>
+											  <% if (canEdit) { %>
+											    <select id="impactInput_<%=milActId%>" class="form-control ap-input ap-num"
+											            data-orig="<%=StringEscapeUtils.escapeHtml4(shownImpact)%>" onchange="toggleDelay('<%=milActId%>')">
+											      <option value="" <%if(shownImpact.isEmpty()){ %>selected<%} %>>Select</option>
+											      <option value="Y" <%if("Y".equals(shownImpact)){ %>selected<%} %>>Yes</option>
+											      <option value="N" <%if("N".equals(shownImpact)){ %>selected<%} %>>No</option>
+											    </select>
+											  <% } %>
+											</td>
+
+											<!-- Impact on Project PDC : Overall Delay in Months -->
+											<td class="text-center">
+											  <span id="delaySpan_<%=milActId%>"><%=delayText%></span>
+											  <% if (canEdit) { %>
+											    <input type="number" id="delayInput_<%=milActId%>" class="form-control ap-input ap-num"
+											           min="1" step="1" data-orig="<%=shownDelay%>" value="<%=shownDelay%>"
+											           <%if(!"Y".equals(shownImpact)){ %>disabled<%} %>>
+											  <% } %>
+											</td>
+
+
+											<%} %>
+
+											<%-- <td>
+											    <!-- // Commented Code  -->
 											    
 											    <span id="remarksSpan_<%=obj[34]%>">
 											        <%= obj[28] != null ? StringEscapeUtils.escapeHtml4(obj[28].toString()) : "-" %>
@@ -2523,23 +2695,48 @@ String labcode = (String) session.getAttribute("labcode");
 											            Save
 											        </button>
 											    <% } %>
+											</td> --%>
+											
+											<td>
+											  <span id="remarksSpan_<%=milActId%>"><%= shownRemarks.isEmpty() ? "-" : StringEscapeUtils.escapeHtml4(shownRemarks) %></span>
+											
+											  <% if (editable) { %>
+											    <input type="text" id="remarksInput_<%=milActId%>" class="form-control"
+											           data-orig="<%=StringEscapeUtils.escapeHtml4(shownRemarks)%>"
+											           value="<%=StringEscapeUtils.escapeHtml4(shownRemarks)%>" style="display:none;width:200px;">
+											  <% } %>
+											
+											  <% if (canEdit) { %>
+											    <button type="button" id="editBtn_<%=milActId%>" class="btn btn-sm edit" onclick="editRow('<%=milActId%>')">
+											      <i class="fa fa-edit"></i>
+											    </button>
+											    <button type="button" id="saveBtn_<%=milActId%>" class="btn btn-sm btn-success" style="display:none;"
+											            data-progress="<%=shownProgressInt%>" data-remarks="<%=StringEscapeUtils.escapeHtml4(shownRemarks)%>"
+											            data-expected="<%=expectedDateValue%>" data-plan="<%=StringEscapeUtils.escapeHtml4(shownPlan)%>"
+											            onclick="saveRow('<%=milActId%>','<%=futureId %>')">Save</button>
+											    <button type="button" id="cancelBtn_<%=milActId%>" class="btn btn-sm btn-secondary" style="display:none;" onclick="cancelRow('<%=milActId%>')">Cancel</button>
+											  <% } %>
 											</td>
-										</tr>
-										
-									<%count1++; serialno++;}} %>
+									</tr>
+								  <% count1++; serialno++; } } %>
 								<%} else{ %>
 								
-								<tr><td colspan="9" class="text-center"> Nil</td></tr>
+								<tr><td colspan="<%=showNewPlan ? 16 : 10%>" class="text-center"> Nil</td></tr>
 								
 								<%} %>
 								
 								</tbody>
 								
 							</table>
+							</div>
 		
 		
 						<%} %>
-						</div> --%>
+						<%}else{%>
+								 <h5>Meeting is Not Scheduled!</h5>
+								 <br><br><br><br><br>
+						<%}%>
+						</div>
 					
 					</details>
 
@@ -4597,6 +4794,152 @@ function saveRemarks(id) {
             //	location.reload();
         }
     });
+}
+
+var SCHEDULE_ID = <%= (nextMeetVenue != null && nextMeetVenue[0] != null) ? nextMeetVenue[0] : 0 %>;
+
+// editable fields of point 10, matching the ids <name>Span_<id> and <name>Input_<id>
+var AP_FIELDS = ['prog', 'remarks', 'finProp', 'finAct', 'exp', 'plan', 'impact', 'delay'];
+
+function toggleRow(id, editing) {
+    AP_FIELDS.forEach(function (p) {
+        var span  = document.getElementById(p + 'Span_' + id);
+        var input = document.getElementById(p + 'Input_' + id);
+        if (!input) return;     // read only field, keep the text visible
+        if (span) span.style.display = editing ? 'none' : 'inline';
+        input.style.display = editing ? 'inline-block' : 'none';
+    });
+    document.getElementById('editBtn_' + id).style.display   = editing ? 'none' : 'inline-block';
+    document.getElementById('saveBtn_' + id).style.display   = editing ? 'inline-block' : 'none';
+    document.getElementById('cancelBtn_' + id).style.display = editing ? 'inline-block' : 'none';
+}
+
+// delay in months is filled only when there is an impact on PDC
+function toggleDelay(id) {
+    var impact = document.getElementById('impactInput_' + id);
+    var delay  = document.getElementById('delayInput_' + id);
+    if (!impact || !delay) return;     // new fields are shown only for DLRL
+    delay.disabled = impact.value !== 'Y';
+    if (delay.disabled) delay.value = '';
+}
+
+function editRow(id) {
+    toggleRow(id, true);
+}
+
+function cancelRow(id) {
+    // restore the values that were last shown/saved
+    AP_FIELDS.forEach(function (p) {
+        var input = document.getElementById(p + 'Input_' + id);
+        if (input) {
+            input.value = input.dataset.orig;
+            input.setCustomValidity('');
+        }
+    });
+    toggleDelay(id);
+    toggleRow(id, false);
+}
+
+function saveRow(id,futureId) {
+    var el = function (p) { return document.getElementById(p + 'Input_' + id); };
+    var saveBtn   = document.getElementById('saveBtn_' + id);
+    var progInput = el('prog');
+    var remInput  = el('remarks');
+    var planInput = el('plan');
+    var expInput  = el('exp');
+    // completed milestones have no progress / remarks / future plan inputs, so send the saved values
+    var progress  = progInput ? progInput.value : saveBtn.dataset.progress;
+    var remarks   = remInput ? remInput.value.trim() : saveBtn.dataset.remarks;
+    var plan      = planInput ? planInput.value.trim() : saveBtn.dataset.plan;
+    var expected  = expInput ? expInput.value : saveBtn.dataset.expected;
+    var isNewPlan = !!el('impact');      // true only for DLRL
+    var impact    = isNewPlan ? el('impact').value : '';
+    var delay     = isNewPlan ? el('delay').value : '';
+    var fId = Number(futureId);
+
+    if (progInput) {
+        var min = Number(progInput.dataset.min);
+        if (progress === '' || isNaN(progress) || Number(progress) < min || Number(progress) > 100) {
+            alert('Progress must be between ' + min + ' and 100');
+            return;
+        }
+    }
+    var outlays = isNewPlan ? [el('finProp'), el('finAct')] : [];
+    for (var i = 0; i < outlays.length; i++) {
+        // badInput is true when the typed text is not a number
+        if (outlays[i].validity.badInput || (outlays[i].value !== '' && Number(outlays[i].value) < 0)) {
+            alert('Financial Outlay must be a number, 0 or more');
+            return;
+        }
+    }
+    // badInput is true for a half typed date
+    if (expInput && expInput.validity.badInput) {
+        alert('Please enter a valid Expected Date of Completion');
+        return;
+    }
+    if (impact === 'Y' && !/^[1-9][0-9]*$/.test(delay)) {
+        alert('Please enter the Overall Delay in Months');
+        return;
+    }
+    if (!SCHEDULE_ID) {
+        alert('Meeting is not scheduled');
+        return;
+    }
+
+    var proposed = isNewPlan ? el('finProp').value : '';
+    var actual   = isNewPlan ? el('finAct').value : '';
+
+    var headers = {'Content-Type': 'application/json'};
+    headers['${_csrf.headerName}'] = '${_csrf.token}';
+
+    var data = {
+        scheduleId: SCHEDULE_ID,
+        milestoneActivityFutureProgressId: fId,
+        milestoneActivityId: Number(id),
+        progress: Number(progress),
+        remarks: remarks
+    };
+    if (isNewPlan) {
+        data.proposedOutlay = proposed === '' ? null : Number(proposed);
+        data.actualOutlay   = actual === '' ? null : Number(actual);
+        data.expectedDate   = expected || null;
+        data.actionPlan     = plan;
+        data.pdcImpact      = impact === '' ? null : impact;
+        data.delayMonths    = impact === 'Y' ? Number(delay) : null;
+    }
+
+    fetch('MilestoneFutureProgressSubmit.htm', {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify(data)
+    })
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+        if (res.success) {
+            var pending = !!progInput;
+            var text = {
+                prog: progress + '%',
+                remarks: remarks || '-',
+                finProp: proposed || '-',
+                finAct: actual || '-',
+                exp: expected ? expected.split('-').reverse().join('-') : '-',      // dd-MM-yyyy
+                plan: plan || '-',
+                impact: impact === 'Y' ? 'Yes' : impact === 'N' ? 'No' : '-',
+                delay: impact === 'Y' ? delay : (impact === 'N' && pending ? 'Nil' : '-')
+            };
+            AP_FIELDS.forEach(function (p) {
+                var span  = document.getElementById(p + 'Span_' + id);
+                var input = el(p);
+                if (!input) return;
+                span.textContent = text[p];
+                input.dataset.orig = input.value;      // new baseline for Cancel
+            });
+            toggleRow(id, false);
+        } else {
+            alert(res.message || 'Failed to save');
+        }
+    })
+    .catch(function () { alert('Error while saving'); });
 }
 </script>
 </body>

@@ -40,7 +40,7 @@ public interface PFMSServeFeignClientIbas {
 	
 
 	@GetMapping(value="/api/pfms-serv/newDemandsDetails",consumes = MediaType.APPLICATION_JSON_VALUE )
-	List<DemandDetails> DemandsDetails(@RequestHeader("Authorization") String token,@RequestParam(name="projectCode")String projectcode);
+	List<DemandDetails> DemandsDetails(@RequestHeader("Authorization") String token,@RequestParam(name="projectCode") String projectcode);
 	
 	@GetMapping(value="/api/pfms-serv/newDemandsOrderDetails",consumes = MediaType.APPLICATION_JSON_VALUE )
 	List<DemandOrderDetails> DemandsOrderDetails(@RequestHeader("Authorization") String token,@RequestParam(name="demandNo")String demandNo);

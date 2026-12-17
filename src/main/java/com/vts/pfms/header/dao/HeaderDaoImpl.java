@@ -32,7 +32,7 @@ public class HeaderDaoImpl implements HeaderDao {
 	private static final String NOTIFICATIONLIST="select empid,notificationby,notificationdate,notificationmessage,notificationurl,notificationid from pfms_notification where isactive='1' and empid=:empid ORDER BY CreatedDate DESC";
 	private static final String NOTIFICATIONUPDATE="update pfms_notification set isactive='0' where isactive='1' and notificationid=:notificationid ";
 	private static final String OLDPASSWORD="select password from login where username=:username";
-	private static final String PASSWORDUPDATECHANGE="update login set password=:newpassword,modifiedby=:modifiedby,modifieddate=:modifieddate where username=:username ";
+	private static final String PASSWORDUPDATECHANGE="update login set password=:newpassword,modifiedby=:modifiedby,modifieddate=:modifieddate,IsDefaultPassword = 'N' where username=:username ";
 	private static final String LOGINTYPENAME="SELECT logindesc FROM login_type WHERE logintype=:logintype";
 	private static final String PROJECTLIST="SELECT projectid,projectcode,projectname,projectmainid,projecttype FROM project_master WHERE isactive=1";
 	private static final String GANTTCHARTLIST="SELECT milestoneactivityid,projectid,activityname,milestoneno,orgstartdate,orgenddate,startdate,enddate,progressstatus,revisionno FROM milestone_activity WHERE isactive=1 AND projectid=:projectid ORDER BY MilestoneNo";

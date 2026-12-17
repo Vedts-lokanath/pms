@@ -24,6 +24,7 @@ import com.vts.pfms.committee.model.CommitteeDefaultAgenda;
 import com.vts.pfms.committee.model.CommitteeDivision;
 import com.vts.pfms.committee.model.CommitteeInitiation;
 import com.vts.pfms.committee.model.CommitteeLetter;
+import com.vts.pfms.committee.model.CommitteeMain;
 import com.vts.pfms.committee.model.CommitteeMeetingDPFMFrozen;
 import com.vts.pfms.committee.model.CommitteeMember;
 import com.vts.pfms.committee.model.CommitteeMinutesAttachment;
@@ -366,7 +367,9 @@ public interface CommitteeService {
 	public List<Object[]> getCommitteeRepIsActiveList(String committeescheduleid) throws Exception;
 	public long addRepresentative(CommitteeInvitationDto dto) throws Exception;
 	public void CommitteeOnlineAttendanceToggle(String invitationid, String isOnlineAttendenc) throws Exception;
-	public List<Object[]> getCommitteeMainRepList(String committeeMainId);
+	public List<Object[]> getCommitteeMainRepList(String committeeMainId) throws Exception;
+	public long editRepresentative(CommitteeInvitationDto dto) throws Exception;
+	public CommitteeMain committeeMainByCommitteeId(String committeeId, String projectid, String initiationid,String divisionid) throws Exception;
 	
 
 }

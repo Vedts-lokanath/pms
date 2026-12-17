@@ -19,18 +19,24 @@
 <spring:url value="/resources/css/pfts/UpdateManualDemand.css" var="fromExternalCSS" />     
 <link href="${fromExternalCSS}" rel="stylesheet" />
 <title>Update Manual Demand</title>
-
+ 
 </head>
 <body>
   <%
   Object[] fileView = (Object[])request.getAttribute("fileViewList");
   List<Object[]> fileStage=(List<Object[]>)request.getAttribute("pftsStageList");
-  List<Object[]> OrderLists=(List<Object[]>)request.getAttribute("OrderLists");
+  Object[]PftsStageDates = (Object[])request.getAttribute("PftsStageDates");
   List<Object[]> pftsStageList1=fileStage.stream().filter(i->Integer.parseInt(i[0].toString())<=10).collect(Collectors.toList());
   List<Object[]> pftsStageList2=fileStage.stream().filter(i->Integer.parseInt(i[0].toString())>=10).collect(Collectors.toList());
   List<Object[]> pftsStageList3=fileStage.stream().filter(i->Integer.parseInt(i[0].toString())>10).collect(Collectors.toList());
   String projectid = fileView[11].toString();
+  List<Object[]> OrderLists=(List<Object[]>)request.getAttribute("OrderLists");
   int fileViewValue = Integer.parseInt(fileView[7].toString()); 
+  int count=0;
+  int tempcount=0;
+  String labCode = (String) session.getAttribute("labcode");
+  labCode = "DLRL";
+  String tenderType = fileView.length > 12 && fileView[12] != null ? fileView[12].toString() : "";
   SimpleDateFormat sdf = new SimpleDateFormat("dd-MM-yyyy");
  %>
 <% 
@@ -46,10 +52,11 @@
     <div align="center">
         <div class="alert alert-success" role="alert">
             <%=StringEscapeUtils.escapeHtml4(ses) %>
-        </div>
+        </div> 
     </div>
 <% } %>
-
+ 
+ 
 <div class="container-fluid">
 	<div class="card shadow-nohover style1">		
 		<div class="row card-header">
@@ -77,7 +84,10 @@
 									class="form-control selectdee"
 									id="procstatus" required="required" name="procstatus">
 									<option disabled="true"  selected value="">Select...</option>
-									<% if (fileViewValue < 10) {  %>
+									
+									<%if(!"DLRL".equalsIgnoreCase(labCode)){
+										if (fileViewValue < 10) {  %>
+									
 								       <% for (Object[] obj : pftsStageList1) {%>
 								          <% if(obj[0].toString().equalsIgnoreCase("10")){ %>
 								           <option value="<%=obj[0]%>"<%if(obj[0].toString().equalsIgnoreCase(fileView[7].toString())){ %> selected <%} %>><%=obj[2]!=null?StringEscapeUtils.escapeHtml4(obj[2].toString()):"-"%></option>
@@ -93,7 +103,14 @@
 									   <% for (Object[] obj : pftsStageList3) {%>
 								       <option value="<%=obj[0]%>"<%if(obj[0].toString().equalsIgnoreCase(fileView[7].toString())){ %> selected <%} %>><%=obj[2]!=null?StringEscapeUtils.escapeHtml4(obj[2].toString()):"-"%></option>
 									   <%} %>
+									<%}}else if("DLRL".equalsIgnoreCase(labCode)){ %>
+										<% for (Object[] obj : fileStage) {
+										  ++count;
+									   %>
+								       <option value="<%=obj[0]%>"<%if(obj[0].toString().equalsIgnoreCase(fileView[7].toString())){tempcount=count; %> selected <%} %>><%=obj[2]!=null?StringEscapeUtils.escapeHtml4(obj[2].toString()):"-"%></option>
+									   <%} %>
 									<%} %>
+									
 								</select>
 								</div>
 								
@@ -114,6 +131,16 @@
 										<button formaction="updateManualDemandRemarksEdit.htm" class="btn btn-primary btn-sm edit"  value="SUBMIT" onclick ="return confirm('Are you sure to submit?')"><i class="fa fa-edit" ></i> </button>
 									</div>
 							</div>
+					 </div>
+					 <div class="row mt-2">
+						   <div class="col-md-3">
+								<label> Type of Tender : </label>
+						   </div>
+						   <div class="col-md-9 style2">
+								<input type="text" class="form-control style3" name="tenderType" id="tenderType"
+									value="<%=StringEscapeUtils.escapeHtml4(tenderType)%>"
+									required="required" placeholder="Enter Type of Tender">
+						   </div>
 					 </div>
 					 <br>
 					  <div class="form-group" align="center" id="btnSubmit1">
@@ -195,6 +222,7 @@
 					 	   <input type="hidden" id="fileStatusId" name="procstatus" value="">
 					 	   <input type="hidden" id="fileEventDate" name="eventDate" value="">
 					 	   <input type="hidden" id="fileRemarks" name="procRemarks" value="">
+					 	   <input type="hidden" id="fileTenderType" name="tenderType" value="">
 					 	   <input type="hidden" name="flag" value="order">
 					       <a class="btn btn-info btn-sm  shadow-nohover back" href="ProcurementStatus.htm?projectid=<%=projectid%>">Back</a>
 					       <%if(OrderLists != null && !OrderLists.isEmpty()){ %>
@@ -219,7 +247,9 @@
 										break;
 								%>
 								<p class="pstatus" id="<%=obj1[0].toString()%>"><%=obj1[0]!=null?StringEscapeUtils.escapeHtml4(obj1[0].toString()):"-"%>. <%=obj1[2]!=null?StringEscapeUtils.escapeHtml4(obj1[2].toString()):"-"%>
-								</p>
+									<span style="font-size:10px;" id="date_<%=obj1[0].toString()%>"></span>
+								</p >
+					
 								<%
 								i++;
 								}
@@ -233,7 +263,9 @@
 										break;
 								%>
 								<p class="pstatus" id="<%=obj1[0].toString()%>"><%=obj1[0]!=null?StringEscapeUtils.escapeHtml4(obj1[0].toString()):"-"%>. <%=obj1[2]!=null?StringEscapeUtils.escapeHtml4(obj1[2].toString()):"-"%>
+									<span style="font-size:10px;" id="date_<%=obj1[0].toString()%>"></span>
 								</p>
+		
 								<%
 								j++;
 								}
@@ -247,7 +279,9 @@
 										break;
 								%>
 								<p class="pstatus" id="<%=obj1[0].toString()%>"><%=obj1[0]!=null?StringEscapeUtils.escapeHtml4(obj1[0].toString()):"-"%>. <%=obj1[2]!=null?StringEscapeUtils.escapeHtml4(obj1[2].toString()):"-" %>
+								<span style="font-size:10px;" id="date_<%=obj1[0].toString()%>"></span>
 								</p>
+								
 								<%
 		                        k++;
 		                        } %>
@@ -290,14 +324,14 @@
 	<div class="modal fade" id="orderDetailsModal" tabindex="-1" role="dialog">
     <div class="modal-dialog large-order-modal modal-dialog-censtered" role="document">
         <div class="modal-content">
-
+ 
             <div class="modal-header bg-primary text-light">
                 <h5 class="modal-title">Order Details</h5>
                 <button type="button" class="close text-light" data-dismiss="modal">
                     <span>&times;</span>
                 </button>
             </div>
-
+ 
             <div class="modal-body">
                 <!-- Put your order details here -->
                <table class="table table-bordered table-hover table-striped table-condensed " id="myTable" > 
@@ -314,10 +348,10 @@
                 	</thead>
                 	<tbody>
                 		<% if(OrderLists != null && !OrderLists.isEmpty()){
-                			int count=1;
+                			int count1=1;
                 			for(Object[] obj: OrderLists){ %>
                 				<tr>
-                					<td class="text-center"><%= count++ %></td>
+                					<td class="text-center"><%= count1++ %></td>
                 					<td><%=obj[6]!=null ? StringEscapeUtils.escapeHtml4(obj[6].toString()) : " - " %></td>
                 					<td class="text-center"><%=obj[7]!=null ? sdf.format(obj[7]) : " - " %></td>
                 					<td class="text-right"><%=obj[10]!=null ? StringEscapeUtils.escapeHtml4(obj[10].toString()) : " - " %></td>
@@ -329,19 +363,19 @@
                 	</tbody>                
                 </table>
             </div>
-
+ 
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary"
                         data-dismiss="modal">
                     Close
                 </button>
             </div>
-
+ 
         </div>
     </div>
 </div>
 </div>
-
+ 
 	<!-- <div class="modal fade my-modal" id="exampleModalCenter" tabindex="-1"
 		role="dialog" aria-labelledby="exampleModalCenter"
 		aria-hidden="true">
@@ -416,7 +450,7 @@
 			</div>
 		</div>
 	</div> -->
-
+ 
 <script type="text/javascript">
 	$('#datepicker1').daterangepicker({
 		"singleDatePicker" : true,
@@ -461,10 +495,21 @@
 </script>
 <script type="text/javascript">
 $(document).ready(function() {
-		$(".pstatus").removeClass("blinking-element"); // Remove blink class from all elements
-		var pstatusid = $("#pstatusid").val(); // Retrieve value of pstatusid
-		$("#" + pstatusid).addClass("blinking-element"); // Add blink class on specific id
-	});
+	$(".pstatus").removeClass("blinking-element"); // Remove blink class from all elements
+	var pstatusid = $("#pstatusid").val(); // Retrieve value of pstatusid
+	$("#" + pstatusid).addClass("blinking-element"); // Add blink class on specific id
+	<% if(PftsStageDates != null && PftsStageDates[tempcount-1] != null){ %>
+	    (function() {
+	        var rawDate = '<%= PftsStageDates[tempcount-1] %>';
+	        var parts = rawDate.split('-');
+	        // Rearrange from [YYYY, MM, DD] to "DD MM YYYY"
+	        var formattedDate = parts[2] + '-' + parts[1] + '-' + parts[0];
+	        
+	        $("#date_" + pstatusid).html(formattedDate);
+	    })();
+	<% } %>
+});
+ 
 	
 function modalOpen() {
 	var status=$('#procstatus').val();
@@ -489,10 +534,10 @@ function modalOpen() {
 	}
 	
 }
-
+ 
 var elements=document.getElementById("divHidden").innerHTML;
 console.log(elements);
-
+ 
 function copyDiv(){
 	
 	/*  $(".divHidden").append(elements); */
@@ -520,9 +565,9 @@ function copyDiv(){
 			format : 'DD-MM-YYYY'
 		}
 	});
-
+ 
 }
-
+ 
 function RemoveDiv(btn) {
     var appendedDivs = document.querySelectorAll('.divHidden .appendedDiv');
     if (appendedDivs.length > 0) {
@@ -536,6 +581,19 @@ function RemoveDiv(btn) {
 $(document).ready(function() {
 modalOpen()
 });
+ 
+// Copy the latest values into the order form just before it is submitted
+$('#fileStatusId').closest('form').on('submit', function(e) {
+    if ($('#tenderType').val().trim() === '') {
+        e.preventDefault();
+        alert('Please enter Type of Tender');
+        return;
+    }
+    $('#fileTenderType').val($('#tenderType').val());
+    $('#fileEventDate').val($('#datepicker1').val());
+    $('#fileRemarks').val($('#procRemarks').val());
+});
 </script>
 </body>
 </html>
+ 

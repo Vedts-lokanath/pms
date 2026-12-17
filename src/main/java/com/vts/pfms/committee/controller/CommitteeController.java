@@ -25,6 +25,7 @@ import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -122,6 +123,7 @@ import com.vts.pfms.committee.model.CommitteeDefaultAgenda;
 import com.vts.pfms.committee.model.CommitteeDivision;
 import com.vts.pfms.committee.model.CommitteeInitiation;
 import com.vts.pfms.committee.model.CommitteeLetter;
+import com.vts.pfms.committee.model.CommitteeMain;
 import com.vts.pfms.committee.model.CommitteeMeetingDPFMFrozen;
 import com.vts.pfms.committee.model.CommitteeMinutesAttachment;
 import com.vts.pfms.committee.model.CommitteeMomAttachment;
@@ -140,9 +142,12 @@ import com.vts.pfms.mail.MailConfigurationDto;
 import com.vts.pfms.mail.MailService;
 import com.vts.pfms.master.service.MasterService;
 import com.vts.pfms.milestone.model.FileRepUploadPreProject;
+import com.vts.pfms.milestone.model.MilestoneActivityFutureProgress;
 import com.vts.pfms.model.TotalDemand;
 import com.vts.pfms.pfmsserv.feign.FeignClientService;
+import com.vts.pfms.pfts.service.PFTSService;
 import com.vts.pfms.print.controller.PrintController;
+import com.vts.pfms.print.service.ExpenditureHeadService;
 import com.vts.pfms.print.service.PrintService;
 import com.vts.pfms.project.service.ProjectService;
 import com.vts.pfms.utils.InputValidator;
@@ -189,15 +194,17 @@ public class CommitteeController {
 
 	@Autowired
 	PrintService printservice;
+
+	@Autowired
+	ExpenditureHeadService headService;
 	
+	@Autowired
+	PFTSService pftsService;
 	
 	@Autowired
 	FeignClientService pfmsServ;
 	
 	private static final RestTemplate restTemplate = new RestTemplate();
-
-	@Value("${server_uri}")
-	private String uri;
 
 	@Autowired
 	Environment env;
@@ -4155,6 +4162,7 @@ public class CommitteeController {
 				{
 					String CommitteeId=ProjectMasterList.get(i)[2].toString();
 					String PeriodicDuration=service.CommitteeName(CommitteeId,null)[4].toString();
+					CommitteeMain committeeMain = service.committeeMainByCommitteeId(CommitteeId,projectid,initiationid,divisionid);
 
 					if(!PeriodicDuration.equalsIgnoreCase("0")) 
 					{					
@@ -4164,6 +4172,9 @@ public class CommitteeController {
 						while(StartDate.isBefore(EndDate) || StartDate.isEqual(EndDate))
 						{	  	
 							CommitteeScheduleDto committeescheduledto=new CommitteeScheduleDto(); 
+							if(committeeMain != null) {
+								committeescheduledto.setCommitteeMainId(committeeMain.getCommitteeMainId());
+							}
 							committeescheduledto.setCommitteeId(Long.parseLong(CommitteeId));
 							committeescheduledto.setScheduleDate(req.getParameter("startdate"));
 							committeescheduledto.setScheduleStartTime(req.getParameter("starttime"));
@@ -4188,6 +4199,9 @@ public class CommitteeController {
 
 						CommitteeScheduleDto committeescheduledto=new CommitteeScheduleDto(); 
 						committeescheduledto.setCommitteeId(Long.parseLong(CommitteeId));
+						if(committeeMain != null) {
+							committeescheduledto.setCommitteeMainId(committeeMain.getCommitteeMainId());
+						}
 						committeescheduledto.setScheduleDate(req.getParameter("startdate"));
 						committeescheduledto.setScheduleStartTime(req.getParameter("starttime"));
 						committeescheduledto.setCreatedBy(UserId);
@@ -7709,7 +7723,38 @@ private boolean isValidFileType(MultipartFile file) {
 				} 
 
 				//req.setAttribute("lastpmrcactions", printservice.LastPMRCActions(projectid,committeeid));
-				req.setAttribute("lastpmrcactions", printservice.LastPMRCActions(projectid,committeeid,committeescheduleeditdata[2].toString()));
+				
+
+				Committee committeeData = printservice.getCommitteeData(committeeid);
+				Set<String> cc = new LinkedHashSet<String>();
+				
+				cc.add("PMRB");
+				cc.add("EB");
+				List<Object[]> lastpmrcactions = new ArrayList<Object[]>();
+				
+				if("DLRL".equalsIgnoreCase(LabCode) && committeeData != null && cc.contains(committeeData.getCommitteeShortName())) {
+					Committee pmrb = printservice.findByCommitteeCode("PMRB");
+	    			Committee eb = printservice.findByCommitteeCode("EB");
+	    			List<Object[]> allActions = new ArrayList<Object[]>();
+	    			
+	    			List<Object[]> pmrcActions = printservice.LastPMRCActions(projectid, String.valueOf(pmrb.getCommitteeId()),committeescheduleeditdata[2].toString());
+	    			List<Object[]> ebActions = printservice.LastPMRCActions(projectid, String.valueOf(eb.getCommitteeId()),committeescheduleeditdata[2].toString());
+	    			
+	    			if("PMRB".equalsIgnoreCase(committeeData.getCommitteeShortName())) {
+		    			allActions.addAll(pmrcActions);
+		    			allActions.addAll(ebActions);
+	    			}else if("EB".equalsIgnoreCase(committeeData.getCommitteeShortName())) {
+	    				allActions.addAll(ebActions);
+	    				allActions.addAll(pmrcActions);		    			
+	    			}
+	    			
+	    			lastpmrcactions.addAll(allActions);
+					
+				}else {
+					lastpmrcactions = printservice.LastPMRCActions(projectid,committeeid,committeescheduleeditdata[2].toString());					
+				}
+				
+				req.setAttribute("lastpmrcactions",lastpmrcactions);
 
 		        String projectLabCode = printservice.ProjectDetails(projectid).get(0)[5].toString();
 				//							
@@ -7720,59 +7765,113 @@ private boolean isValidFileType(MultipartFile file) {
 				req.setAttribute("projectid",projectid);
 				req.setAttribute("committeeshortname",CommitteeCode);
 		        req.setAttribute("committeeMetingsCount",printservice.ProjectCommitteeMeetingsCount(projectid, "0", "0", "0", "0", CommitteeCode));
-				
+		        
+		        Long scheduleId = committeescheduleid != null && !committeescheduleid.isBlank() ? Long.parseLong(committeescheduleid) : 0;
+		        
+		        Map<Long, MilestoneActivityFutureProgress> futureMap =
+		                printservice.findByScheduleId(scheduleId).stream()
+		                    .collect(Collectors.toMap(
+		                        MilestoneActivityFutureProgress::getMilestoneActivityId,
+		                        p -> p,
+		                        (a, b) -> a));   // ignores duplicates left over from the old insert-only save
+		        req.setAttribute("futureMap", futureMap !=null ? futureMap : new LinkedHashMap<Long, MilestoneActivityFutureProgress>());
+		            
 				req.setAttribute("actionlist",actionsdata);
 				req.setAttribute("procurementOnDemand", procurementOnDemand);
 				req.setAttribute("procurementOnSanction", procurementOnSanction);
 				req.setAttribute("ActionPlanSixMonths", service.ActionPlanSixMonths(projectid));
 				req.setAttribute("projectdatadetails", service.ProjectDataDetails(projectid));
-				// new code
-				List<Object[]>totalMileStones=service.totalProjectMilestones(projectid);//get all the milestones details based on projectid
-				List<Object[]>first=null;   //store the milestones with levelid 1
-				List<Object[]>second=null;	// store the milestones with levelid 2
-				List<Object[]>three= null; // store the milestones with levelid 3
-				Map<Integer,String> treeMapLevOne = new TreeMap<>();  // store the milestoneid with level id 1 and counts 
-				Map<Integer,String>treeMapLevTwo= new TreeMap<>(); // store the milestonidid with level id 2 and counts
-				Map<Integer,String>treeMapLevThree= new TreeMap<>();  // store the milestoneid with level id 3 and counts 
-				TreeSet<Integer> AllMilestones = new TreeSet<>();   // store the number of milestone in sorted order
-				if(!totalMileStones.isEmpty()) {
-					for(Object[]obj:totalMileStones){
-						AllMilestones.add(Integer.parseInt(obj[22].toString())); // getting the milestones from list
-					}
-					for(Integer mile:AllMilestones) {
-						int count=1;
-						first=totalMileStones.stream().
-								filter(i->i[26].toString().equalsIgnoreCase("1") && i[22].toString().equalsIgnoreCase(mile+""))
-								.map(objectArray -> new Object[]{objectArray[0], objectArray[2]})
-								.collect(Collectors.toList());
-						for(Object[]obj:first) {
-							treeMapLevOne.put(Integer.parseInt(obj[1].toString()),"A"+(count++));// to get the first level
-						}
-					}
-					for (Map.Entry<Integer,String> entry : treeMapLevOne.entrySet()) {
-						int count=1;
-						second=totalMileStones.stream().
-								filter(i->i[26].toString().equalsIgnoreCase("2") && i[2].toString().equalsIgnoreCase(entry.getKey()+""))
-								.map(objectArray -> new Object[] {entry.getKey(),objectArray[3]})
-								.collect(Collectors.toList());
-						for(Object[]obj:second) {
-							treeMapLevTwo.put(Integer.parseInt(obj[1].toString()),entry.getValue()+"-B"+(count++));
-						}
-					}
-					for(Map.Entry<Integer,String>entry: treeMapLevTwo.entrySet()) {
-						int count=1;
-						three=totalMileStones.stream().
-								filter(i->i[26].toString().equalsIgnoreCase("3") && i[3].toString().equalsIgnoreCase(entry.getKey()+""))
-								.map(objectArray -> new Object[] {entry.getKey(),objectArray[4]})
-								.collect(Collectors.toList());
-						for(Object[]obj:three) {
-							treeMapLevThree.put(Integer.parseInt(obj[1].toString()), "C"+(count++)); 
+		    	req.setAttribute("pftsStatusList", pftsService.getpftsStageList());
 
-						}
-					}
+				req.setAttribute("expenditureHeads", headService.getActiveRows(Long.parseLong(projectid)));
+				req.setAttribute("procurementDetails", printservice.getProcurementDetails(projectid));
+
+				// new code
+				List<Object[]> totalMileStones = service.totalProjectMilestones(projectid); // all milestone details for the project
+				List<Object[]> first  = null; // levelid 1
+				List<Object[]> second = null; // levelid 2
+				List<Object[]> three  = null; // levelid 3
+				List<Object[]> four   = null; // levelid 4
+				List<Object[]> five   = null; // levelid 5
+
+				Map<Integer,String> treeMapLevOne   = new TreeMap<>(); // level 1 id -> A1
+				Map<Integer,String> treeMapLevTwo   = new TreeMap<>(); // level 2 id -> A1-B1
+				Map<Integer,String> treeMapLevThree = new TreeMap<>(); // level 3 id -> A1-B1-C1
+				Map<Integer,String> treeMapLevFour  = new TreeMap<>(); // level 4 id -> A1-B1-C1-D1
+				Map<Integer,String> treeMapLevFive  = new TreeMap<>(); // level 5 id -> A1-B1-C1-D1-E1
+				TreeSet<Integer> AllMilestones = new TreeSet<>();      // milestone numbers in sorted order
+
+				if (!totalMileStones.isEmpty()) {
+				    for (Object[] obj : totalMileStones) {
+				        AllMilestones.add(Integer.parseInt(obj[22].toString()));
+				    }
+
+				    // Level 1
+				    for (Integer mile : AllMilestones) {
+				        int count = 1;
+				        first = totalMileStones.stream()
+				                .filter(i -> i[26].toString().equalsIgnoreCase("1") && i[22].toString().equalsIgnoreCase(mile + ""))
+				                .map(objectArray -> new Object[]{objectArray[0], objectArray[2]})
+				                .collect(Collectors.toList());
+				        for (Object[] obj : first) {
+				            treeMapLevOne.put(Integer.parseInt(obj[1].toString()), "A" + (count++));
+				        }
+				    }
+
+				    // Level 2 (parent obj[2], own id obj[3])
+				    for (Map.Entry<Integer,String> entry : treeMapLevOne.entrySet()) {
+				        int count = 1;
+				        second = totalMileStones.stream()
+				                .filter(i -> i[26].toString().equalsIgnoreCase("2") && i[2].toString().equalsIgnoreCase(entry.getKey() + ""))
+				                .map(objectArray -> new Object[]{entry.getKey(), objectArray[3]})
+				                .collect(Collectors.toList());
+				        for (Object[] obj : second) {
+				            treeMapLevTwo.put(Integer.parseInt(obj[1].toString()), entry.getValue() + "-B" + (count++));
+				        }
+				    }
+
+				    // Level 3 (parent obj[3], own id obj[4])
+				    for (Map.Entry<Integer,String> entry : treeMapLevTwo.entrySet()) {
+				        int count = 1;
+				        three = totalMileStones.stream()
+				                .filter(i -> i[26].toString().equalsIgnoreCase("3") && i[3] != null && i[3].toString().equalsIgnoreCase(entry.getKey() + ""))
+				                .map(objectArray -> new Object[]{entry.getKey(), objectArray[4]})
+				                .collect(Collectors.toList());
+				        for (Object[] obj : three) {
+				            treeMapLevThree.put(Integer.parseInt(obj[1].toString()), entry.getValue() + "-C" + (count++));
+				        }
+				    }
+
+				    // Level 4 (parent obj[4], own id obj[5])
+				    for (Map.Entry<Integer,String> entry : treeMapLevThree.entrySet()) {
+				        int count = 1;
+				        four = totalMileStones.stream()
+				                .filter(i -> i[26].toString().equalsIgnoreCase("4") && i[4] != null && i[4].toString().equalsIgnoreCase(entry.getKey() + ""))
+				                .map(objectArray -> new Object[]{entry.getKey(), objectArray[5]})
+				                .collect(Collectors.toList());
+				        for (Object[] obj : four) {
+				            treeMapLevFour.put(Integer.parseInt(obj[1].toString()), entry.getValue() + "-D" + (count++));
+				        }
+				    }
+
+				    // Level 5 (parent obj[5], own id obj[6])
+				    for (Map.Entry<Integer,String> entry : treeMapLevFour.entrySet()) {
+				        int count = 1;
+				        five = totalMileStones.stream()
+				                .filter(i -> i[26].toString().equalsIgnoreCase("5") && i[5] != null && i[5].toString().equalsIgnoreCase(entry.getKey() + ""))
+				                .map(objectArray -> new Object[]{entry.getKey(), objectArray[6]})
+				                .collect(Collectors.toList());
+				        for (Object[] obj : five) {
+				            treeMapLevFive.put(Integer.parseInt(obj[1].toString()), entry.getValue() + "-E" + (count++));
+				        }
+				    }
 				}
+
 				req.setAttribute("treeMapLevOne", treeMapLevOne);
 				req.setAttribute("treeMapLevTwo", treeMapLevTwo);
+				req.setAttribute("treeMapLevThree", treeMapLevThree);
+				req.setAttribute("treeMapLevFour", treeMapLevFour);
+				req.setAttribute("treeMapLevFive", treeMapLevFive);
 				// new code end
 				//code on 06-10-2023				 	 
 				List<List<Object[]>> ReviewMeetingList = new ArrayList<List<Object[]>>();
@@ -11468,7 +11567,7 @@ private boolean isValidFileType(MultipartFile file) {
 				}
 			} 
 
-			req.setAttribute("actionsdata",actionsdata );
+			req.setAttribute("actionsdata",actionsdata);
 
 			req.setAttribute("committeeminutesspeclist",service.CommitteeScheduleMinutesforAction(committeescheduleid) );
 			req.setAttribute("committeescheduleeditdata", committeescheduleeditdata);
@@ -13026,6 +13125,33 @@ private boolean isValidFileType(MultipartFile file) {
 	    return "static/Error";
 	}
 	
+	@RequestMapping(value = "EditRepresentative.htm", method = {RequestMethod.POST})
+	public String editRepresentative(HttpServletRequest req, HttpSession ses, RedirectAttributes redir) {
+	    try {
+	        String userId = (String) ses.getAttribute("Username");
+	        String scheduleId = req.getParameter("committeescheduleid");
+	        redir.addAttribute("committeescheduleid", scheduleId);
+
+	        CommitteeInvitationDto dto = new CommitteeInvitationDto();
+	        dto.setInvitationId(req.getParameter("invitationId"));   // add this field to the DTO
+	        dto.setRepCode(req.getParameter("repCode"));
+	        dto.setEmpId(req.getParameter("newEmpNo"));
+	        dto.setEmpLabCode(req.getParameter("newLabCode"));
+	        dto.setDesignationId(req.getParameter("designationId"));
+	        dto.setCommitteeScheduleId(scheduleId);
+	        dto.setModifiedBy(userId);                               // add this field to the DTO
+
+	        long count = service.editRepresentative(dto);
+	        if (count > 0) redir.addAttribute("result", "Rep Updated Successfully");
+	        else redir.addAttribute("resultfail", "Rep Update Unsuccessful");
+
+	        return "redirect:/CommitteeInvitations.htm";
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	    }
+	    return "static/Error";
+	}
+	
 	//DLRL
 	@RequestMapping(value = "CommitteeOnlineAttendanceToggle.htm", method = RequestMethod.GET)
 	public @ResponseBody String CommitteeOnlineAttendanceToggle(HttpSession ses, HttpServletRequest req, RedirectAttributes redir)
@@ -13046,4 +13172,81 @@ private boolean isValidFileType(MultipartFile file) {
 		
 		return "0";
 	}
+	
+	@RequestMapping(value = "CommitteeConstitutionAttendanceDownload.htm", method = {RequestMethod.GET,RequestMethod.POST})
+	public void CommitteeConstitutionAttendanceDownload(HttpServletRequest req, HttpSession ses, RedirectAttributes redir,HttpServletResponse res) throws Exception
+	{
+		String UserId=(String)ses.getAttribute("Username");
+		logger.info(new Date() +"Inside CommitteeConstitutionAttendanceDownload.htm "+UserId);
+		String labcode = (String) ses.getAttribute("labcode");
+		
+		try
+		{
+			String committeemainid=req.getParameter("committeemainid");
+			Object[] committeemaindata= service.CommitteMainData(committeemainid);
+			String committeeid=committeemaindata[1].toString();
+			String programmeeid=committeemaindata[14].toString();
+			
+			Object[] lastMeetingCreatedForProgramme = printservice.getLastMeetingCreatedForProgramme(programmeeid, committeeid);
+
+			Object[] committeeedata=service.CommitteeDetails(committeeid);
+			
+			List<Object[]> committeeallmemberslist=service.CommitteeAllMembers(committeemainid);
+			
+			req.setAttribute("committeeallmemberslist",committeeallmemberslist );
+			req.setAttribute("committeeedata",committeeedata);
+			req.setAttribute("lastmeeting",lastMeetingCreatedForProgramme);
+			
+			String filename=committeeedata[1]+" Attendance Letter"+"("+  (committeemaindata[12]!=null?committeemaindata[12].toString():committeemaindata[5].toString())+ ")";
+			
+
+			String path=req.getServletContext().getRealPath("/view/temp");
+			req.setAttribute("path",path); 
+			CharArrayWriterResponse customResponse = new CharArrayWriterResponse(res);
+			
+			req.getRequestDispatcher("/view/committee/CommitteeConstitutionAttendancepgad.jsp").forward(req, customResponse);
+			
+			String html = customResponse.getOutput();
+			byte[] data = html.getBytes();
+			InputStream fis1=new ByteArrayInputStream(data);
+			PdfDocument pdfDoc = new PdfDocument(new PdfWriter(path+"/"+filename+".pdf"));	
+
+			Document document = new Document(pdfDoc, PageSize.A4);
+			//document.setMargins(50, 100, 150, 50);
+			document.setMargins(50, 50, 50, 50);
+			ConverterProperties converterProperties = new ConverterProperties();
+			FontProvider dfp = new DefaultFontProvider(true, true, true);
+			converterProperties.setFontProvider(dfp);
+			HtmlConverter.convertToPdf(fis1,pdfDoc,converterProperties);
+			document.close();
+			res.setContentType("application/pdf");
+			
+			res.setHeader("Content-disposition","inline;filename="+filename+".pdf");
+			
+			File f=new File(path+"/"+filename+".pdf");
+			FileInputStream fis = new FileInputStream(f);
+			DataOutputStream os = new DataOutputStream(res.getOutputStream());
+			res.setHeader("Content-Length",String.valueOf(f.length()));
+			byte[] buffer = new byte[1024];
+			int len = 0;
+			while ((len = fis.read(buffer)) >= 0) {
+				os.write(buffer, 0, len);
+			} 
+			fis.close();
+			os.close();
+
+
+
+			Path pathOfFile2= Paths.get(path+"/"+filename+".pdf"); 
+			Files.delete(pathOfFile2);		
+
+		}
+		catch (Exception e) {
+			e.printStackTrace(); 
+			logger.error(new Date() +"Inside CommitteeConstitutionAttendanceDownload.htm "+UserId,e);
+		} finally {
+		}
+
+
+	} 
 }

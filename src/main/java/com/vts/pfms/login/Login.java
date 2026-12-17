@@ -24,6 +24,7 @@ public class Login {
     private String LoginType;
     private String LoginTypeDms;
     private String Pfms;
+    private String IsDefaultPassword;
     private int IsActive;
     private String CreatedBy;
     private String CreatedDate;

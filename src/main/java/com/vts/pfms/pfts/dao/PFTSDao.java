@@ -49,4 +49,6 @@ public interface PFTSDao {
 	public List<Object[]> getprocurementMilestoneDetails(String pftsid)throws Exception;
 	public Object[] ProjectDataByPrjCode(String projectCode) throws Exception;
 	public long upadteDemandFileRemarks(String fileId, String remarks) throws Exception;
+	public Object[] getPftsStageDates(String fileId) throws Exception;
+	public long updateTenderType(String fileId, String tenderType, String userId) throws Exception;
 }

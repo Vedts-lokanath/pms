@@ -165,7 +165,7 @@ public interface ProjectDao {
 	public List<Object[]> ProjectApproveAdList(String EmpId) throws Exception;
 	public List<Object[]> ApprovalStutusList(String AuthoId) throws Exception;
 	public long ProjectDataSubmit(PfmsProjectData pfmsprojectdata) throws Exception;
-	public List<Object[]> ProjectStageDetailsList() throws Exception;
+	public List<Object[]> ProjectStageDetailsList(boolean isCurrentStage) throws Exception;
 	public Object[] ProjectDataDetails(String projectid) throws Exception;
 	public long ProjectDataEditSubmit(PfmsProjectData pfmsprojectdata, String querystr) throws Exception;
 	public Object[] ProjectDataSpecsFileData(String projectdataid) throws Exception;

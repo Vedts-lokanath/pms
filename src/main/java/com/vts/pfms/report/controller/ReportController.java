@@ -80,9 +80,6 @@ private static final Logger logger = LogManager.getLogger(ReportController.class
 	PrintService printservice;
 	
 	private static final RestTemplate restTemplate = new RestTemplate();
-
-	@Value("${server_uri}")
-    private String uri;
 	
 	@Value("${ApplicationFilesDrive}")
 	private String LabLogoPath;

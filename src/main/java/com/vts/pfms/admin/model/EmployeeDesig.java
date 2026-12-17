@@ -29,6 +29,8 @@ public class EmployeeDesig {
 	private String desigCadre;
 	@Column(name="desig_sr")
 	private int desigSr;
+	@Column(name="is_active")
+	private int isActive;
 	
 	
 }

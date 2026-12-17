@@ -63,6 +63,7 @@ public class PFTSFile implements Serializable {
 	private Date SATDate;
 	private Long PftsStatusId;
 	private String Remarks;
+	private String TenderType;
 	private String PDC;
 	private String IntegrationDate;
 	private String EnvisagedStatus;

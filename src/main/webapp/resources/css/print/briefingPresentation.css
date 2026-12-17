@@ -802,3 +802,6 @@ h6{
 .bpbg{
 	background-color: #F9F2DF66;
 }
+					
+.ap-slide-table { width: 100%; font-size: 12px; }
+.ap-slide-table th { text-align: center; vertical-align: middle; }

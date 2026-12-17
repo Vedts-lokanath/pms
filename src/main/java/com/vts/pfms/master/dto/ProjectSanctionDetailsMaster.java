@@ -1,5 +1,8 @@
 package com.vts.pfms.master.dto;
 
+import lombok.ToString;
+
+@ToString
 public class ProjectSanctionDetailsMaster {
 	
 	private int sno;

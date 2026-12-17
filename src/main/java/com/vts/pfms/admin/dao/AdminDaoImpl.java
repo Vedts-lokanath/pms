@@ -59,7 +59,7 @@ public class AdminDaoImpl implements AdminDao{
 	private final static String UPDATEPFMSLOGINROLE="UPDATE pfms_login_role_security SET RoleId=:roleid WHERE LoginId=:loginid";
 	private static final String CURRENTADDORTMT="SELECT r.RtmddoId, r.EmpId, r.ValidFrom, r.ValidTo, r.Type,r.labcode FROM pfms_initiation_approver r WHERE r.IsActive=1 ORDER BY r.Type DESC";
 
-	private static final String DIVISIONLIST1 ="SELECT a.division_id,a.division_code,a.division_name, CONCAT(IFNULL(CONCAT(b.title,' '),''), b.emp_name) AS 'empname' ,c.group_name ,a.division_name, d.Designation, a.division_short_name FROM division_master a,employee b,division_group c, employee_desig d WHERE a.is_active='1' AND b.is_active='1' AND b.desig_id = d.desig_id and a.division_head_id=b.emp_id AND a.group_id=c.group_id AND a.lab_code=:labcode ORDER BY a.division_id desc"; //srikant
+	private static final String DIVISIONLIST1 ="SELECT a.division_id,a.division_code,a.division_name, CONCAT(IFNULL(CONCAT(b.title,' '),''), b.emp_name) AS 'empname' ,c.group_name ,a.division_name, d.designation, a.division_short_name, a.lab_code FROM division_master a,employee b,division_group c, employee_desig d WHERE a.is_active='1' AND b.is_active='1' AND b.desig_id = d.desig_id and a.division_head_id=b.emp_id AND a.group_id=c.group_id AND a.lab_code=:labcode ORDER BY a.division_id desc"; //srikant
 	private static final String DIVISIONADDCHECK="SELECT SUM(IF(division_code =:divisionCode,1,0))   AS 'dCode',SUM(IF(division_name = :divisionName,1,0)) AS 'dName' FROM division_master where is_active=1 ";
 	private static final String DIVISIONGROUPLIST="SELECT a.group_id,a.group_name,a.lab_code FROM division_group a WHERE a.is_active=1";
 	private static final String DIVISIONHEADLIST="SELECT a.emp_id,CONCAT(IFNULL(CONCAT(a.title,' '),''), a.emp_name) AS 'empname',a.lab_code,b.designation FROM employee a , employee_desig b WHERE a.is_active=1 AND a.desig_id=b.desig_id AND a.emp_status NOT IN ('N') ORDER BY a.sr_no IS NULL, a.sr_no = 0, a.sr_no";
@@ -859,6 +859,7 @@ public class AdminDaoImpl implements AdminDao{
 		Login ExistingLogin=manager.find(Login.class, Long.parseLong(lid));
 		if(ExistingLogin != null) {
 			ExistingLogin.setPassword(password);
+			ExistingLogin.setIsDefaultPassword("Y");
 			ExistingLogin.setModifiedBy(userId);
 			ExistingLogin.setModifiedDate(modifieddate);
 			

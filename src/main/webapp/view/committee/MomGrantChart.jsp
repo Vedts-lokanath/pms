@@ -54,7 +54,7 @@ h6{
   String projectid = (String) request.getAttribute("projectid");
   String committeeCode = (String) request.getAttribute("committeeshortname");
   Object[] committeeMetingsCount =  (Object[]) request.getAttribute("committeeMetingsCount");
-  String No2 = committeeCode+(Long.parseLong(committeeMetingsCount[1].toString())+1);
+  String No2 = committeeCode+(Long.parseLong(committeeMetingsCount[1].toString()));
   
  %>
  
@@ -87,7 +87,7 @@ h6{
 									</div> -->
 							<div class="row" >
 								
-								<div class="col-md-12" style="float: right;" align="center">
+								<div class="col-md-12" style="width: 100%; text-align: center;">
 							
 										<!-- <div class="flex-container" id="containers" ></div> -->
 										  <% 
@@ -109,12 +109,14 @@ h6{
 												<div align="center"><br>
 													<img class="logo" style="max-width:25cm;max-height:17cm;margin-bottom: 5px" src="data:image/*;base64,<%=Base64.getEncoder().encodeToString(FileUtils.readFileToByteArray(file))%>" alt="confi" > 
 												</div>
-										    <% }else{ %>
-										    	<div align="center">
-										    		<br>
-										    		File Not Found
-										    	</div>
-											<%} %>
+										    <% } else { %>
+											    <div style="display: flex;
+											                justify-content: center;
+											                align-items: center;
+											                text-align: center;">
+											        File Not Found
+											    </div>
+											<% } %>
 
                         		</div>
 						   	</div>

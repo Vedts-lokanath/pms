@@ -387,6 +387,9 @@ public interface CommitteeDao {
 	public List<Object[]> getCommitteeRepIsActiveList(String committeescheduleid) throws Exception;
 	public List<CommitteeInvitation> getCommitteeInvitationList(Long scheduleId) throws Exception;
 	public void CommitteeOnlineAttendanceToggle(String invitationid, String isOnlineAttendenc) throws Exception;
-	public List<Object[]> getCommitteeMainRepList(String committeeMainId);
+	public List<Object[]> getCommitteeMainRepList(String committeeMainId) throws Exception;
+	public CommitteeInvitation findCommitteeInvitation(long invitationId) throws Exception;
+	public long updateCommitteeInvitation(CommitteeInvitation invite) throws Exception;
+	public CommitteeMain committeeMainByCommitteeId(String committeeId, String projectid, String initiationid,String divisionid) throws Exception;
 
 }

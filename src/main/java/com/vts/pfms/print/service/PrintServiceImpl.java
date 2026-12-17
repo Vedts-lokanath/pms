@@ -15,6 +15,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -26,12 +27,14 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.vts.pfms.FormatConverter;
 import com.vts.pfms.committee.model.Committee;
 import com.vts.pfms.committee.model.PfmsNotification;
 import com.vts.pfms.milestone.dto.MilestoneActivityLevelConfigurationDto;
+import com.vts.pfms.milestone.model.MilestoneActivityFutureProgress;
 import com.vts.pfms.milestone.model.MilestoneActivityLevelConfiguration;
 import com.vts.pfms.model.BriefingFinance;
 import com.vts.pfms.model.BriefingHeading;
@@ -1378,5 +1381,57 @@ public long previouseHeadingAdd(String scheduleidto, String scheduleidfrom, Stri
 			e.printStackTrace();
 			return Collections.emptyList();
 		}
+	}
+	
+	@Override
+	public Object[] getLastMeetingCreatedForProgramme(String programmeId,String committeId) throws Exception {
+		return dao.getLastMeetingCreated(programmeId, committeId);
+	}
+
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public long saveFutureProgressForMilestone(MilestoneActivityFutureProgress progress) throws Exception {
+	    // FIX: first argument must be the schedule id (it was the future progress id)
+	    MilestoneActivityFutureProgress existing =
+	        dao.findByScheduleIdAndMilestoneAcitivityId(progress.getScheduleId(), progress.getMilestoneActivityId());
+ 
+	    if (existing != null) {
+	        // EDIT: update only the editable fields
+	        existing.setProgress(progress.getProgress());
+	        existing.setRemarks(progress.getRemarks());
+	        existing.setProposedOutlay(progress.getProposedOutlay());
+	        existing.setActualOutlay(progress.getActualOutlay());
+	        existing.setExpectedDate(progress.getExpectedDate());
+	        existing.setActionPlan(progress.getActionPlan());
+	        existing.setPdcImpact(progress.getPdcImpact());
+	        existing.setDelayMonths(progress.getDelayMonths());
+	        existing.setModifiedBy(progress.getCreatedBy());
+	        existing.setModifiedDate(LocalDateTime.now());
+	        return dao.saveFutureProgressForMilestone(existing);
+	    }
+ 
+	    // ADD : clear any id sent by the screen, so another meeting's row is never overwritten
+	    progress.setMilestoneActivityFutureProgressId(null);
+	    progress.setCreatedDate(LocalDateTime.now());
+	    progress.setIsActive(1);
+	    return dao.saveFutureProgressForMilestone(progress);
+	}
+
+	@Override
+	public List<MilestoneActivityFutureProgress> findByScheduleId(Long scheduleId) throws Exception {
+		return dao.findByScheduleId(scheduleId);
+	}
+
+
+	@Override
+	public Committee findByCommitteeCode(String committeeShortName) throws Exception {
+		return dao.findByCommitteeCode(committeeShortName);
+	}
+
+
+	@Override
+	public List<Object[]> getProcurementDetails(String proid) throws Exception {
+		return dao.getProcurementDetails(proid);
 	}
 }
