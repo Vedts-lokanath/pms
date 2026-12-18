@@ -43,6 +43,58 @@ h6{
 .pdfimage{
 height: 30px;
 }
+
+.filter-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 12px;
+	margin-bottom: 15px;
+}
+.filter-item {
+	flex: 1 1 140px;
+	min-width: 130px;
+	max-width: 220px;
+	display: flex;
+	flex-direction: column;
+}
+.filter-item.filter-project {
+	flex: 2 1 200px;
+	max-width: 320px;
+}
+.filter-item label {
+	margin-bottom: 4px;
+	font-size: 13px;
+	font-weight: bold;
+	white-space: nowrap;
+}
+/* make select2 / normal inputs fill their cell */
+.filter-item .form-control,
+.filter-item .select2-container {
+	width: 100% !important;
+}
+.filter-pdf {
+	flex: 0 0 auto;
+	min-width: auto;
+	max-width: none;
+	margin-left: auto;   /* pushes PDF icon to the right end */
+}
+.filter-pdf button {
+	border: none;
+	background: transparent;
+	cursor: pointer;
+	padding: 0;
+}
+
+/* Mobile: one field per line */
+@media (max-width: 576px) {
+	.filter-item,
+	.filter-item.filter-project {
+		flex: 1 1 100%;
+		max-width: 100%;
+	}
+	.filter-pdf { margin-left: 0; }
+}
 </style>
 </head>
 <body>
@@ -96,113 +148,117 @@ String labcode = (String) session.getAttribute("labcode");
 					</div>
 					</div>
 			        <div class="card-body">
-			        	<div class="d-flex justify-content-end flex-wrap" style="margin-bottom: 15px">
-							   			 <!-- Project Type -->
-							        <div class="d-flex align-items-center mx-2 my-1">
-							            <label for="projectType" class="mr-2 font-weight-bold" style="font-size: 15px;">Project Type:</label>
-							            <select class="form-control selectdee" id="projectType" name="projectType">
-							                <option disabled selected value="">Choose...</option>
-							                <option value="P" <%if(projectType.equalsIgnoreCase("P")){ %> selected <% }%>>Project</option>
-							                <option value="I" <%if(projectType.equalsIgnoreCase("I")){ %> selected <% }%>>Pre Project</option>
-							            </select>
-							        </div>
-							
-							        <!-- Project -->
-							        <div class="d-flex align-items-center mx-2 my-1">
-							            <label for="projectId" class="mr-2 font-weight-bold" style="font-size: 15px;">Project:</label>
-							             <select class="form-control selectdee" name="projectid" id="projectId" required data-live-search="true">
-								            <% if(projectType.equalsIgnoreCase("P")) { %>
-								                    <% for(Object[] obj : ProjectList) {
-								                        String projectshortName = (obj[17] != null) ? " ( " + obj[17].toString() + " ) " : "";
-								                    %>
-								                        <option value="<%=obj[0]%>" <%if(projectid.equalsIgnoreCase(obj[0].toString())){ %> selected <% } %>><%=obj[4]!=null?StringEscapeUtils.escapeHtml4(obj[4].toString()):" - "%> <%= projectshortName!=null?StringEscapeUtils.escapeHtml4(projectshortName):" - " %></option>
-								                    <% } %>
-								            <% } else { %>
-								                    <% if(preProjectList != null && preProjectList.size() > 0) {
-								                        for(Object[] obj : preProjectList) { %>
-								                            <option value="<%=obj[0]%>" <%if(obj[0].toString().equalsIgnoreCase(projectid)) { %> selected <% } %>><%=obj[3]!=null?StringEscapeUtils.escapeHtml4(obj[3].toString()):" - "%> <%= obj[2]!=null?" ( " +StringEscapeUtils.escapeHtml4(obj[2].toString()) + " )":" - " %></option>
-								                    <% } } %>
-								            <% } %>
-								         </select>
-								      </div>
-								         
-								     <div class="d-flex align-items-center mx-2 my-1">
-							            <label for="rfatypeid" class="mr-2 font-weight-bold" style="font-size: 15px;">Type:</label>
-							             <select class="form-control selectdee" id="rfatypeid" name="rfatypeid"  >
-			                                          <option value="-" <%if(rfatypeid.equalsIgnoreCase("")) {%> selected <%} %>>ALL</option>
-						   			        	<%if(RfaNoTypeList!=null && RfaNoTypeList.size()>0){
-						   			        	  for (Object[] obj : RfaNoTypeList) {%>
-										     <option value="<%=obj[1].toString()%>" <%if(rfatypeid!=null && rfatypeid.equalsIgnoreCase(obj[1].toString())){%>selected<%} %>><%=obj[1]!=null?StringEscapeUtils.escapeHtml4(obj[1].toString()):" - "%></option>
-										        <%}} %>   
-						  	             </select>
-							        </div>
-							        <%if(labcode.equalsIgnoreCase("ADE")){ %>
-							        <div class="d-flex align-items-center mx-2 my-1">
-							            <label for="rfatype" class="mr-2 font-weight-bold" style="font-size: 15px;">RFA Type:</label>
-							             <select class="form-control selectdee" id="rfatype" name="rfatype"  >
-			                                   <option value="I" <%if(rfatype!=null && rfatype.equalsIgnoreCase("I")){ %>selected="selected" <%} %>>Internal</option>
-											   <option value="E" <%if(rfatype!=null && rfatype.equalsIgnoreCase("E")){ %>selected="selected" <%} %>>To External</option>
-											   <option value="F" <%if(rfatype!=null && rfatype.equalsIgnoreCase("F")){ %>selected="selected" <%} %>>From External</option>
-						  	             </select>
-							        </div>
-							        <div class="d-flex align-items-center mx-2 my-1">
-							            <label for="employee" class="mr-2 font-weight-bold" style="font-size: 15px;">Employee:</label>
-							             <select class="form-control selectdee" id="employeeId" name="employeeId"  >
-							             	<!-- <option value="" selected="selected" disabled="disabled">Select Employee</option> -->
-							             	<option value="" selected="selected">All Employees</option>
-							             		<% for(Object[] obj: employeeList){ %>
-							             		<option value="<%=obj[0]%>" <%if(employeeId!=null && employeeId.equalsIgnoreCase(obj[0].toString())){ %> selected="selected" <%} %>><%= obj[1]!=null?StringEscapeUtils.escapeHtml4(obj[1].toString()):" - " %>, <%=obj[2]!=null ? StringEscapeUtils.escapeHtml4(obj[2].toString()) : "-" %></option>
-							             		<%} %> 
-						  	             </select>
-							        </div>
-							        <%} %>
-		   				</div>	   			
-			        		<div class="d-flex justify-content-end align-items-center">
-			        			<%if(labcode.equalsIgnoreCase("ADE")){ %>
-				        			<div class="form-group mb-2 mr-4 d-flex align-items-center">
-				        				<label for="RfaStatus"  class="control-label mb-0 mr-2" style="font-size: 15px; ">RFA Status</label>
-				        				<select class="form-control selectdee" id="rfaStatus" name="rfaStatus">
-				        					<option value="ALL" selected="selected">Opened</option>
-				        					<option value="ARC" <%if(rfaStatus!=null && rfaStatus.equalsIgnoreCase("ARC")){ %>selected="selected" <%} %>>Closed</option>
-				        					<option value="RFC" <%if(rfaStatus!=null && rfaStatus.equalsIgnoreCase("RFC")){ %>selected="selected" <%} %>>Cancelled</option>
-				        				</select>
-				        			</div>
-			        			<%} %>
-						        <!-- From Date -->
-						        <div class="form-group mb-2 mr-4 d-flex align-items-center">
-						            <label for="fdate" class="control-label mb-0 mr-2" style="font-size: 15px; font-weight: 700;">From Date:</label>
-						           <input  class="form-control"  data-date-format="dd/mm/yyyy" id="fdate" name="fdate" 
-						           required="required"  value="<%=sdf.format(sdf1.parse(fdate))%>" style="width: 150px;">
-						        </div>
-						
-						        <!-- To Date -->
-						        <div class="form-group mb-2 d-flex align-items-center">
-						            <label for="tdate" class="control-label mb-0 mr-2" style="font-size: 15px; font-weight: 700;">To Date:</label>
-						            <input  class="form-control " data-date-format="dd/mm/yyyy" id="tdate" name="tdate"  
-						            required="required" value="<%=sdf.format(sdf1.parse(tdate))%>" style="width: 150px;">
-						        </div>
-						        
-						        <div>
-									<button class="pdf" formaction="RfaActionReportPdf.htm" 
+
+						<div class="filter-bar">
+
+							<!-- Project Type -->
+							<div class="filter-item">
+								<label for="projectType">Project Type</label>
+								<select class="form-control selectdee" id="projectType" name="projectType">
+									<option disabled selected value="">Choose...</option>
+									<option value="P" <%if(projectType.equalsIgnoreCase("P")){ %> selected <% }%>>Project</option>
+									<option value="I" <%if(projectType.equalsIgnoreCase("I")){ %> selected <% }%>>Pre Project</option>
+								</select>
+							</div>
+
+							<!-- Project -->
+							<div class="filter-item filter-project">
+								<label for="projectId">Project</label>
+								<select class="form-control selectdee" name="projectid" id="projectId" required data-live-search="true">
+									<% if(projectType.equalsIgnoreCase("P")) { %>
+									<% for(Object[] obj : ProjectList) {
+										String projectshortName = (obj[17] != null) ? " ( " + obj[17].toString() + " ) " : "";
+									%>
+									<option value="<%=obj[0]%>" <%if(projectid.equalsIgnoreCase(obj[0].toString())){ %> selected <% } %>><%=obj[4]!=null?StringEscapeUtils.escapeHtml4(obj[4].toString()):" - "%> <%= projectshortName!=null?StringEscapeUtils.escapeHtml4(projectshortName):" - " %></option>
+									<% } %>
+									<% } else { %>
+									<% if(preProjectList != null && preProjectList.size() > 0) {
+										for(Object[] obj : preProjectList) { %>
+									<option value="<%=obj[0]%>" <%if(obj[0].toString().equalsIgnoreCase(projectid)) { %> selected <% } %>><%=obj[3]!=null?StringEscapeUtils.escapeHtml4(obj[3].toString()):" - "%> <%= obj[2]!=null?" ( " +StringEscapeUtils.escapeHtml4(obj[2].toString()) + " )":" - " %></option>
+									<% } } %>
+									<% } %>
+								</select>
+							</div>
+
+							<!-- Type -->
+							<div class="filter-item">
+								<label for="rfatypeid">Type</label>
+								<select class="form-control selectdee" id="rfatypeid" name="rfatypeid">
+									<option value="-" <%if(rfatypeid.equalsIgnoreCase("")) {%> selected <%} %>>ALL</option>
+									<%if(RfaNoTypeList!=null && RfaNoTypeList.size()>0){
+										for (Object[] obj : RfaNoTypeList) {%>
+									<option value="<%=obj[1].toString()%>" <%if(rfatypeid!=null && rfatypeid.equalsIgnoreCase(obj[1].toString())){%>selected<%} %>><%=obj[1]!=null?StringEscapeUtils.escapeHtml4(obj[1].toString()):" - "%></option>
+									<%}} %>
+								</select>
+							</div>
+
+							<%if(labcode.equalsIgnoreCase("ADE")){ %>
+							<!-- RFA Type -->
+							<div class="filter-item">
+								<label for="rfatype">RFA Type</label>
+								<select class="form-control selectdee" id="rfatype" name="rfatype">
+									<option value="I" <%if(rfatype!=null && rfatype.equalsIgnoreCase("I")){ %>selected="selected" <%} %>>Internal</option>
+									<option value="E" <%if(rfatype!=null && rfatype.equalsIgnoreCase("E")){ %>selected="selected" <%} %>>To External</option>
+									<option value="F" <%if(rfatype!=null && rfatype.equalsIgnoreCase("F")){ %>selected="selected" <%} %>>From External</option>
+								</select>
+							</div>
+
+							<!-- Employee -->
+							<div class="filter-item">
+								<label for="employeeId">Employee</label>
+								<select class="form-control selectdee" id="employeeId" name="employeeId">
+									<option value="" selected="selected">All Employees</option>
+									<% for(Object[] obj: employeeList){ %>
+									<option value="<%=obj[0]%>" <%if(employeeId!=null && employeeId.equalsIgnoreCase(obj[0].toString())){ %> selected="selected" <%} %>><%= obj[1]!=null?StringEscapeUtils.escapeHtml4(obj[1].toString()):" - " %>, <%=obj[2]!=null ? StringEscapeUtils.escapeHtml4(obj[2].toString()) : "-" %></option>
+									<%} %>
+								</select>
+							</div>
+
+							<!-- RFA Status -->
+							<div class="filter-item">
+								<label for="rfaStatus">RFA Status</label>
+								<select class="form-control selectdee" id="rfaStatus" name="rfaStatus">
+									<option value="ALL" selected="selected">Opened</option>
+									<option value="ARC" <%if(rfaStatus!=null && rfaStatus.equalsIgnoreCase("ARC")){ %>selected="selected" <%} %>>Closed</option>
+									<option value="RFC" <%if(rfaStatus!=null && rfaStatus.equalsIgnoreCase("RFC")){ %>selected="selected" <%} %>>Cancelled</option>
+								</select>
+							</div>
+							<%} %>
+
+							<!-- From Date -->
+							<div class="filter-item">
+								<label for="fdate">From Date</label>
+								<input class="form-control" data-date-format="dd/mm/yyyy" id="fdate" name="fdate"
+									   required="required" value="<%=sdf.format(sdf1.parse(fdate))%>">
+							</div>
+
+							<!-- To Date -->
+							<div class="filter-item">
+								<label for="tdate">To Date</label>
+								<input class="form-control" data-date-format="dd/mm/yyyy" id="tdate" name="tdate"
+									   required="required" value="<%=sdf.format(sdf1.parse(tdate))%>">
+							</div>
+
+							<!-- PDF -->
+							<div class="filter-item filter-pdf">
+								<button class="pdf" formaction="RfaActionReportPdf.htm"
 										formmethod="POST" formnovalidate="formnovalidate" name="rfaid"
 										value="" formtarget="_blank" data-toggle="tooltip"
-										data-placement="top" data-original-title="RFA Report pdf"
-										style="border: none;background: transparent;margin-bottom: 7px;cursor: pointer;">
-										<div>
-											<img class="pdfimage" src="view/images/pdf1.png">
-										</div>
-									</button>
-									<input type="hidden" name="reportFromdate" value="<%=fdate%>">
-									<input type="hidden" name="reportTodate" value="<%=tdate%>">
-									<input type="hidden" name="rfatypeid" value="<%=rfatypeid%>">
-									<input type="hidden" name="rfatype" value="<%=rfatype%>">
-									<input type="hidden" name="employeeId" value="<%=employeeId%>">
-									<input type="hidden" name="projectid" value="<%=projectid%>">
-									<input type="hidden" name="rfaStatus" value="<%=rfaStatus %>">
-									<input type="hidden" name="projectType" value="<%=projectType%>">
-									<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
-							   </div> 
-						     </div>
+										data-placement="top" data-original-title="RFA Report pdf">
+									<img class="pdfimage" src="view/images/pdf1.png">
+								</button>
+								<input type="hidden" name="reportFromdate" value="<%=fdate%>">
+								<input type="hidden" name="reportTodate" value="<%=tdate%>">
+								<input type="hidden" name="rfatypeid" value="<%=rfatypeid%>">
+								<input type="hidden" name="rfatype" value="<%=rfatype%>">
+								<input type="hidden" name="employeeId" value="<%=employeeId%>">
+								<input type="hidden" name="projectid" value="<%=projectid%>">
+								<input type="hidden" name="rfaStatus" value="<%=rfaStatus %>">
+								<input type="hidden" name="projectType" value="<%=projectType%>">
+								<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
+							</div>
+
+						</div>
 		                   
 							<div class="table-responsive">
 								<table

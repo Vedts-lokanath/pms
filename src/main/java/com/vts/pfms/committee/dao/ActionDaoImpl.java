@@ -71,7 +71,7 @@ public class ActionDaoImpl implements ActionDao{
 	private static final String ASSIGNEEDETAILS="SELECT assignor,assignee,actionno, assigneelabcode, assignorlabcode FROM action_assign WHERE actionassignid=:assignid";
 	private static final String SCHEDULEITEM="SELECT a.scheduleminutesid,a.details FROM  committee_schedules_minutes_details a WHERE  a.scheduleminutesid=:schid";
     private static final String ACTIONSEARCHNO="CALL Pfms_ActionNo_Search(:empid,:no,:position)";
-	private static final String PROJECTLIST="SELECT project_id,project_main_id,project_code,project_name,Project_Short_Name FROM project_master WHERE isactive=1";
+	private static final String PROJECTLIST="SELECT project_id,project_main_id,project_code,project_name,project_short_name FROM project_master WHERE is_active=1";
     private static final String ACTIONCOUNT="CALL Pfms_Action_PD_Chart(:projectid)";
     private static final String LOGINPROJECTIDLIST="SELECT a.projectid,a.projectcode,a.projectname,a.ProjectMainId,a.ProjectDescription,a.UnitCode,a.ProjectType,a.ProjectCategory,a.SanctionNo,a.SanctionDate,a.PDC,a.ProjectDirector FROM project_master a,project_employee b WHERE a.isactive=1 and a.projectid=b.projectid and b.empid=:empid";
     private static final String ALLPROJECTDETAILSLIST ="SELECT a.project_id,a.project_code,a.project_name,a.project_main_id,a.project_description,a.unit_code,a.project_type,a.project_category,a.sanction_no,a.sanction_date,a.pdc,a.project_director,a.project_short_name FROM project_master a WHERE a.is_active=1 ";
@@ -982,7 +982,7 @@ public class ActionDaoImpl implements ActionDao{
 		query.setParameter("empid", Long.parseLong(empid));
 		return (List<Object[]>)query.getResultList();
 	}
-	private static final String PROJECTTYPELIST="select classificationid,classification from pfms_security_classification order by classification";
+	private static final String PROJECTTYPELIST="select classification_id,classification from pfms_security_classification order by classification";
 	@Override
 	public List<Object[]> ProjectTypeList() throws Exception {	
 		
@@ -993,7 +993,7 @@ public class ActionDaoImpl implements ActionDao{
 	}
 	
 	
-	private static final String RFAACTIONLIST="SELECT DISTINCT a.rfaid,a.labcode,CASE WHEN a.projectType ='P' THEN d.project_code ELSE h.project_Short_Name END AS projectCode,a.rfano,a.rfadate,b.priority,\r\n"
+	private static final String RFAACTIONLIST="SELECT DISTINCT a.rfaid,a.labcode,CASE WHEN a.projectType ='P' THEN d.project_code ELSE h.projectShortName END AS projectCode,a.rfano,a.rfadate,b.priority,\r\n"
 			+ "f.classification AS category,a.statement,a.description,a.reference,a.isactive,a.createdby,a.createddate,a.projectid,a.rfastatus,a.AssignorId,\r\n"
 			+ "(SELECT COUNT(Remarks) FROM pfms_rfa_action_transaction trans WHERE a.RfaId=trans.RfaId) AS Remarks,g.rfastatusdetails,a.TypeOfRfa ,a.projectType\r\n"
 			+ "FROM pfms_rfa_action a\r\n"
@@ -1002,7 +1002,7 @@ public class ActionDaoImpl implements ActionDao{
 			+ "LEFT JOIN pfms_initiation h ON a.projectid = h.initiationId\r\n"
 			+ "INNER JOIN pfms_security_classification f \r\n"
 			+ "ON(\r\n"
-			+ "(a.projectType = 'P' AND d.projectcategory = f.classification_id)\r\n"
+			+ "(a.projectType = 'P' AND d.project_category = f.classification_id)\r\n"
 			+ " OR (a.projectType <> 'P' AND h.classificationId = f.classification_id)\r\n"
 			+ ")\r\n"
 			+ "INNER JOIN pfms_rfa_status g ON a.rfastatus = g.rfastatus\r\n"
@@ -1105,7 +1105,7 @@ public class ActionDaoImpl implements ActionDao{
 	}
 
 
-	private static final String RFALABDETAILS="SELECT a.labid,a.labcode,a.labname,a.labaddress,a.labcity,a.labpin FROM lab_master a WHERE a.labcode=:labcode";
+	private static final String RFALABDETAILS="SELECT a.lab_id,a.lab_code,a.lab_name,a.lab_address,a.lab_city,a.lab_pin FROM lab_master a WHERE a.lab_code=:labcode";
 	@Override
 	public Object[] RfaLabDetails(String LabCode) throws Exception {
        
@@ -1201,7 +1201,7 @@ public class ActionDaoImpl implements ActionDao{
 		return a;
 	}
 
-	private static final String RFALIST="SELECT a.rfaid,a.labcode,a.rfano,a.rfadate,a.rfastatus,(SELECT CONCAT(e.empname,',' ,c.designation) FROM employee e, employee_desig c WHERE empid=:EmpId AND e.desigid=c.desigid)AS emp,a.TypeOfRfa,a.AssignorId FROM pfms_rfa_action a WHERE rfaid=:rfa";
+	private static final String RFALIST="SELECT a.rfaid,a.labcode,a.rfano,a.rfadate,a.rfastatus,(SELECT CONCAT(e.emp_name,',' ,c.designation) FROM employee e, employee_desig c WHERE e.emp_id=:EmpId AND e.desig_id=c.desig_id)AS emp,a.TypeOfRfa,a.AssignorId FROM pfms_rfa_action a WHERE rfaid=:rfa";
     @Override
 	public Object[] RfaList(String rfa,String EmpId) throws Exception {
 		Query query = manager.createNativeQuery(RFALIST);
@@ -1356,7 +1356,7 @@ public class ActionDaoImpl implements ActionDao{
 	}
 	
 	
-	private static final String GETRFAREMARKS = "SELECT CONCAT (e.empname,',' ,c.designation) AS emp,t.Remarks,t.ActionDate,t.RfaStatus FROM pfms_rfa_action_transaction t,employee e,employee_desig c WHERE t.RfaId=:rfaId  AND t.actionby=e.EmpId AND e.desigid=c.desigid GROUP BY e.EmpName, c.Designation, t.Remarks, t.ActionDate, t.RfaStatus";
+	private static final String GETRFAREMARKS = "SELECT CONCAT (e.emp_name,',' ,c.designation) AS emp,t.Remarks,t.ActionDate,t.RfaStatus FROM pfms_rfa_action_transaction t,employee e,employee_desig c WHERE t.RfaId=:rfaId  AND t.actionby=e.emp_id AND e.desig_id=c.desig_id GROUP BY e.emp_name, c.designation, t.Remarks, t.ActionDate, t.RfaStatus";
 	@Override
 	public List<Object[]> getrfaRemarks(String rfaId,String status) throws Exception {
 		Query query=manager.createNativeQuery(GETRFAREMARKS);
@@ -1451,7 +1451,7 @@ public class ActionDaoImpl implements ActionDao{
 		return (List<Object[]>)query.getResultList();
 	}
 
-	public static final String RFATRANSACTIONLIST="SELECT a.rfatransactionid,c.rfano,e.empid,e.empname,d.designation,a.actiondate,a.remarks,b.rfastatusdetails,b.rfastatuscolor,a.rfastatus,(SELECT CONCAT(IFNULL(CONCAT(em.title,' '),''), em.empname,',', ed.designation)  AS 'empname' FROM employee em,employee_desig ed WHERE a.empid=em.empid AND a.rfaid=:rfaTransId AND em.desigid = ed.desigid )AS 'Forward To',a.empid AS 'RfaEmpId',a.actionby FROM pfms_rfa_action_transaction a,pfms_rfa_status b,pfms_rfa_action c,employee_desig d,employee e WHERE c.rfaid=a.rfaid AND a.rfastatus=b.rfastatus AND a.actionby=e.empid AND e.desigid = d.desigid AND c.rfaid=:rfaTransId ORDER BY a.rfatransactionid";
+	public static final String RFATRANSACTIONLIST="SELECT a.rfatransactionid,c.rfano,e.emp_id,e.emp_name,d.designation,a.actiondate,a.remarks,b.rfastatusdetails,b.rfastatuscolor,a.rfastatus,(SELECT CONCAT(IFNULL(CONCAT(em.title,' '),''), em.emp_name,',', ed.designation)  AS 'empname' FROM employee em,employee_desig ed WHERE a.empid=em.emp_id AND a.rfaid=:rfaTransId AND em.desig_id = ed.desig_id )AS 'Forward To',a.empid AS 'RfaEmpId',a.actionby FROM pfms_rfa_action_transaction a,pfms_rfa_status b,pfms_rfa_action c,employee_desig d,employee e WHERE c.rfaid=a.rfaid AND a.rfastatus=b.rfastatus AND a.actionby=e.emp_id AND e.desig_id = d.desig_id AND c.rfaid=:rfaTransId ORDER BY a.rfatransactionid";
 	@Override
 	public List<Object[]> getRfaTransList(String rfaTransId) throws Exception {
 		try {
@@ -1537,13 +1537,13 @@ public class ActionDaoImpl implements ActionDao{
 	}
 
 	//public static final String ASSIGNEEEMPLIST="SELECT a.rfaid,CONCAT(IFNULL(CONCAT(e.title,' '),''), e.empname) AS 'empname',d.designation,a.assigneeid FROM  pfms_rfa_assign a,pfms_rfa_action b,employee e,employee_desig d WHERE a.rfaid=b.rfaid AND a.AssigneeId=e.empid AND e.desigid=d.desigid AND a.isactive='1'";
-	public static final String ASSIGNEEEMPLIST="SELECT a.rfaid,CONCAT(IFNULL(CONCAT(e.title,' '),''), e.empname) AS 'empname',d.designation,\r\n"
-			+ "a.assigneeid ,e.labcode FROM  pfms_rfa_assign a,pfms_rfa_action b,employee e,employee_desig d\r\n"
-			+ " WHERE a.rfaid=b.rfaid AND a.AssigneeId=e.empid AND e.desigid=d.desigid AND a.isactive='1' AND a.labcode=e.labcode\r\n"
+	public static final String ASSIGNEEEMPLIST="SELECT a.rfaid,CONCAT(IFNULL(CONCAT(e.title,' '),''), e.emp_name) AS 'empname',d.designation,\r\n"
+			+ "a.assigneeid ,e.lab_code FROM  pfms_rfa_assign a,pfms_rfa_action b,employee e,employee_desig d\r\n"
+			+ " WHERE a.rfaid=b.rfaid AND a.AssigneeId=e.emp_id AND e.desig_id=d.desig_id AND a.isactive='1' AND a.labcode=e.lab_code\r\n"
 			+ " UNION\r\n"
 			+ "SELECT a.rfaid,CONCAT(IFNULL(CONCAT(e.title,' '),''), e.expertname) AS 'empname',''AS'designation',\r\n"
 			+ "a.assigneeid ,e.organization AS 'Labcode' FROM  pfms_rfa_assign a,pfms_rfa_action b,expert e,employee_desig d\r\n"
-			+ " WHERE a.rfaid=b.rfaid AND a.AssigneeId=e.expertid AND e.desigid=d.desigid AND a.isactive='1' AND a.labcode=e.organization";
+			+ " WHERE a.rfaid=b.rfaid AND a.AssigneeId=e.expertid AND e.desigid=d.desig_id AND a.isactive='1' AND a.labcode=e.organization";
 	
 	@Override
 	public List<Object[]> AssigneeEmpList() throws Exception {
@@ -1632,7 +1632,7 @@ public class ActionDaoImpl implements ActionDao{
 			+ "LEFT JOIN pfms_initiation h ON a.projectId = h.initiationId\r\n"
 			+ "INNER JOIN pfms_security_classification f \r\n"
 			+ "ON(\r\n"
-			+ "(a.projectType = 'P' AND d.projectcategory = f.classification_id)\r\n"
+			+ "(a.projectType = 'P' AND d.project_category = f.classification_id)\r\n"
 			+ " OR (a.projectType <> 'P' AND h.classificationId = f.classification_id)\r\n"
 			+ ")\r\n"
 			+ "INNER JOIN pfms_rfa_status g ON a.rfastatus = g.rfastatus\r\n"
@@ -1886,7 +1886,7 @@ public class ActionDaoImpl implements ActionDao{
 		return (long) query.executeUpdate();
 	}
 	
-	private static final String GETRFACCLIST=" SELECT a.rfaid,CONCAT(IFNULL(CONCAT(e.title,' '),''), e.empname) AS 'empname',d.designation,a.ccempid,a.labcode  FROM  pfms_rfa_cc a,pfms_rfa_action b,employee e,employee_desig d WHERE a.rfaid=b.rfaid AND a.ccempid=e.empid AND e.desigid=d.desigid AND a.isactive='1'";
+	private static final String GETRFACCLIST=" SELECT a.rfaid,CONCAT(IFNULL(CONCAT(e.title,' '),''), e.emp_name) AS 'empname',d.designation,a.ccempid,a.labcode  FROM  pfms_rfa_cc a,pfms_rfa_action b,employee e,employee_desig d WHERE a.rfaid=b.rfaid AND a.ccempid=e.emp_id AND e.desig_id=d.desig_id AND a.isactive='1'";
 	@Override
 	public List<Object[]> RfaCCList() throws Exception {
 		try {
@@ -1901,14 +1901,14 @@ public class ActionDaoImpl implements ActionDao{
 	private static final String RFAACTIONLISTS="SELECT a.RfaId, a.RfaNo,a.RfaDate,d.Priority,a.projectId,a.Statement,a.Description,a.Reference,\r\n"
 			+ "c.RfaStatusDetails,insp.CompletionDate,insp.Observation,insp.Clarification,insp.ActionRequired,\r\n"
 			+ "a.rfastatus,a.rfaRaisedByName AS 'industryPartner',\r\n"
-			+ "CONCAT(COALESCE(emp.title, ''), ' ', emp.empname, ', ', desig.designation) AS raisedBy\r\n"
+			+ "CONCAT(COALESCE(emp.title, ''), ' ', emp.emp_name, ', ', desig.designation) AS raisedBy\r\n"
 			+ "FROM pfms_rfa_action a\r\n"
 			+ "JOIN pfms_rfa_status c ON a.RfaStatus = c.RfaStatus\r\n"
 			+ "JOIN pfms_rfa_priority d ON a.PriorityId = d.PriorityId\r\n"
 			+ "LEFT JOIN pfms_rfa_inspection insp ON insp.rfaid = a.rfaid\r\n"
 			+ "LEFT JOIN login l ON l.username = a.createdBy\r\n"
-			+ "LEFT JOIN employee emp ON l.empId = emp.empId\r\n"
-			+ "LEFT JOIN employee_desig desig ON emp.desigid = desig.desigid\r\n"
+			+ "LEFT JOIN employee emp ON l.empId = emp.emp_id\r\n"
+			+ "LEFT JOIN employee_desig desig ON emp.desig_id = desig.desig_id\r\n"
 			+ "WHERE a.projectid =:projectid AND a.projectType =:projectType AND a.RfaNo LIKE :rfatypeid\r\n"
 			+ "AND a.RfaDate BETWEEN :fdate AND :tdate ORDER BY a.rfaid";
     @Override
@@ -2141,9 +2141,9 @@ public class ActionDaoImpl implements ActionDao{
 		return 0;
 	}
 	
-	private static final String VENDORLIST="SELECT LabCode,LabName,LabAddress,LabCode as 'Vendor' FROM lab_master\r\n"
+	private static final String VENDORLIST="SELECT lab_code AS 'LabCode',lab_name AS 'LabName',lab_address AS 'LabAddress',lab_code as 'Vendor' FROM lab_master\r\n"
 			+ "UNION \r\n"
-			+ "SELECT Organization AS 'LabCode' ,Organization as 'LabName',Organization as 'LabAddress','@EXP' AS 'Vendor'  FROM expert where isactive='1' ORDER BY Labcode ASC";
+			+ "SELECT Organization AS 'LabCode' ,Organization AS 'LabName',Organization AS 'LabAddress','@EXP' AS 'Vendor'  FROM expert where isactive='1' ORDER BY Labcode ASC";
 	@Override
 	public List<Object[]> getVendorList() throws Exception {
 		Query query = manager.createNativeQuery(VENDORLIST);
@@ -2185,12 +2185,12 @@ public class ActionDaoImpl implements ActionDao{
 		return null;
 	}
 	
-	public static final String TOTALACTIONS ="SELECT a.actionmainid,CONCAT(IFNULL(CONCAT(ab.title,' '),''), ab.empname) AS 'empname' ,dc.designation,a.actiondate,aas.enddate,\r\n"
+	public static final String TOTALACTIONS ="SELECT a.actionmainid,CONCAT(IFNULL(CONCAT(ab.title,' '),''), ab.emp_name) AS 'empname' ,dc.designation,a.actiondate,aas.enddate,\r\n"
 			+ "a.actionitem,aas.actionstatus,aas.actionstatus AS 'status' , aas.isactive,\r\n"
 			+ "aas.progress , \r\n"
 			+ "aas.remarks ,a.actionlinkid,aas.actionno, aas.actionassignid ,a.projectid,aas.assignor,aas.assignee \r\n"
-			+ "FROM action_main a,  employee ab ,employee_desig dc , action_assign aas WHERE a.actionmainid=aas.actionmainid AND aas.assignee=ab.empid\r\n"
-			+ "AND ab.isactive='1' AND dc.desigid=ab.desigid AND aas.actionstatus IN ('F','A','B','I') \r\n"
+			+ "FROM action_main a,  employee ab ,employee_desig dc , action_assign aas WHERE a.actionmainid=aas.actionmainid AND aas.assignee=ab.emp_id\r\n"
+			+ "AND ab.is_active='1' AND dc.desig_id=ab.desig_id AND aas.actionstatus IN ('F','A','B','I') \r\n"
 			+ "AND aas.assigneelabcode <> '@EXP' \r\n"
 			+ "UNION \r\n"
 			+ "SELECT a.actionmainid,CONCAT(IFNULL(CONCAT(ab.title,' '),''), ab.expertname) AS 'empname' ,'Expert' AS 'designation',a.actiondate,aas.enddate,a.actionitem,aas.actionstatus,aas.actionstatus AS 'status',\r\n"
@@ -2224,7 +2224,7 @@ public class ActionDaoImpl implements ActionDao{
 		return query.executeUpdate();
 	}
 	
-	private static final String GETPROJECTCODE = "SELECT CASE WHEN 'P'=:projectType THEN (SELECT d.project_code FROM project_master d WHERE d.project_id=:projectId AND d.isactive='1') ELSE (SELECT h.projectShortName FROM pfms_initiation h WHERE h.initiationId=:projectId AND h.isactive='1') END AS projectCode";
+	private static final String GETPROJECTCODE = "SELECT CASE WHEN 'P'=:projectType THEN (SELECT d.project_code FROM project_master d WHERE d.project_id=:projectId AND d.is_active='1') ELSE (SELECT h.projectShortName FROM pfms_initiation h WHERE h.initiationId=:projectId AND h.isactive='1') END AS projectCode";
 	@Override
 	public String getProjectCode(Long projectId, String projectType) throws Exception {
 		Query query=manager.createNativeQuery(GETPROJECTCODE);
@@ -2235,13 +2235,13 @@ public class ActionDaoImpl implements ActionDao{
 	}
 
 	private static final String ASSIGNEELISTFORFROMEXTERNAL = """
-			SELECT a.rfaid,CONCAT(IFNULL(CONCAT(e.title,' '),''), e.empname) AS 'empname',d.designation, 
-			a.assigneeid ,e.labcode, a.labcode FROM  pfms_rfa_assign a,pfms_rfa_action b,employee e,employee_desig d 
-			 WHERE a.rfaid=b.rfaid AND a.AssigneeId=e.empid AND e.desigid=d.desigid AND a.isactive='1' 
+			SELECT a.rfaid,CONCAT(IFNULL(CONCAT(e.title,' '),''), e.emp_name) AS 'empname',d.designation, 
+			a.assigneeid ,e.lab_code, a.labcode FROM  pfms_rfa_assign a,pfms_rfa_action b,employee e,employee_desig d 
+			 WHERE a.rfaid=b.rfaid AND a.AssigneeId=e.emp_id AND e.desig_id=d.desig_id AND a.isactive='1' 
 			 UNION 
 			SELECT a.rfaid,CONCAT(IFNULL(CONCAT(e.title,' '),''), e.expertname) AS 'empname',''AS'designation', 
 			a.assigneeid ,e.organization, a.labcode AS 'Labcode' FROM  pfms_rfa_assign a,pfms_rfa_action b,expert e,employee_desig d 
-			 WHERE a.rfaid=b.rfaid AND a.AssigneeId=e.expertid AND e.desigid=d.desigid AND a.isactive='1' AND a.labcode=e.organization
+			 WHERE a.rfaid=b.rfaid AND a.AssigneeId=e.expertid AND e.desigid=d.desig_id AND a.isactive='1' AND a.labcode=e.organization
 			""";
 	@Override
 	public List<Object[]> assigneeListForFromExternal() throws Exception{
